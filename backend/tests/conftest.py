@@ -22,6 +22,7 @@ class FakeProvider:
         self.fail: set[str] = set()
         self.rate_limited = False
         self.calls: list[str] = []
+        self.previous_close: dict[str, float] = {}
 
     async def fetch_history(self, ticker: str, period: str) -> pd.DataFrame:
         self.calls.append(ticker)
@@ -47,6 +48,9 @@ class FakeProvider:
             "eps": 1.75,
             "beta": None,
             "currency": "SAR",
+            "previous_close": self.previous_close.get(ticker),
+            "provider_52w_high": 13949.13 if ticker.startswith("^") else None,
+            "provider_52w_low": 9903.61 if ticker.startswith("^") else None,
         }
 
 

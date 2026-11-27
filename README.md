@@ -14,7 +14,7 @@ alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financi
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-109%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-110%20passing-brightgreen)
 
 ---
 
@@ -29,7 +29,7 @@ alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financi
 | **Alert engine** | Volume spikes (≥ 2x the 30D average), Golden/Death Cross, RSI overbought/oversold. Idempotent per ticker, type and session, with optional Telegram push |
 | **Terminal-style dashboard** | Next.js App Router + TypeScript + Tailwind: live index header, sortable/filterable stocks table, optimistic watchlist, alerts feed, candlestick chart with SMA overlays, volume and a synchronised RSI pane |
 | **Zero-setup local mode** | PostgreSQL unreachable or not configured → automatic SQLite fallback |
-| **Quality** | 78 pytest + 31 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
+| **Quality** | 79 pytest + 31 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
 
 ## System architecture
 
@@ -260,7 +260,7 @@ Every setting is an environment variable, documented in [`.env.example`](.env.ex
 ## Testing & quality
 
 ```bash
-# Backend: 78 tests, fully offline (fake yfinance, fakeredis, recording notifier)
+# Backend: 79 tests, fully offline (fake yfinance, fakeredis, recording notifier)
 cd backend && pytest -q && ruff check . && ruff format --check .
 
 # Frontend: 31 tests + lint + strict type-check + production build

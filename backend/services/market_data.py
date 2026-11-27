@@ -76,6 +76,9 @@ FUNDAMENTAL_FIELDS: dict[str, str] = {
     "eps": "trailingEps",
     "beta": "beta",
     "currency": "currency",
+    "previous_close": "regularMarketPreviousClose",
+    "provider_52w_high": "fiftyTwoWeekHigh",
+    "provider_52w_low": "fiftyTwoWeekLow",
 }
 
 TRADING_DAYS_PER_YEAR = 252

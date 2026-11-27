@@ -17,7 +17,7 @@ from services.market_hours import is_market_open, now_riyadh
 
 logger = logging.getLogger(__name__)
 
-MIN_SESSIONS = 2
+MIN_SESSIONS = 1
 
 
 def _round(value: Any, digits: int = 4) -> float | None:

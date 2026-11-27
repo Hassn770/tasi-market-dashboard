@@ -64,3 +64,20 @@ def test_quote_from_frame():
     assert q.price == pytest.approx(frame["close"].iloc[-1], abs=1e-4)
     expected = (frame["close"].iloc[-1] / frame["close"].iloc[-2] - 1) * 100
     assert q.change_pct == pytest.approx(expected, abs=1e-3)
+
+
+async def test_short_live_response_is_merged_with_stored_history(container, provider):
+    md = container.market_data
+    full = await md.get_history("^TASI.SR", force_refresh=True)
+    provider.frames["^TASI.SR"] = provider.default.tail(1)  # provider returns 1 session only
+    result = await md.get_history("^TASI.SR", force_refresh=True)
+    assert result.source is DataSource.LIVE
+    assert len(result.frame) == len(full.frame)
+
+
+async def test_single_session_still_produces_a_quote(client, provider):
+    provider.frames["^TASI.SR"] = uptrend(1)
+    body = (await client.get("/api/v1/market/index")).json()
+    assert body["quote"]["price"] > 0
+    assert body["quote"]["change_pct"] is None
+    assert 1 <= body["score"]["score"] <= 10

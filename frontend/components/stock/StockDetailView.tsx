@@ -47,7 +47,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
     return (
       <div className="space-y-4">
         <BackLink />
-        <div className="rounded-xl border border-ink-700 bg-ink-900">
+        <div className="panel">
           <ErrorState
             message={notFound ? `${ticker} is not a tracked TASI stock.` : err.message}
             onRetry={notFound ? undefined : () => detail.mutate()}
@@ -64,7 +64,8 @@ export function StockDetailView({ ticker }: { ticker: string }) {
       <BackLink />
 
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-ink-700 bg-gradient-to-br from-ink-850 to-ink-900 p-5">
+      <div className="panel animate-rise relative flex flex-wrap items-end justify-between gap-4 overflow-hidden p-6 sm:p-7">
+        <div className="najd-pattern pointer-events-none absolute inset-0 opacity-[0.06] [mask-image:linear-gradient(270deg,black,transparent_60%)]" />
         {d ? (
           <>
             <div className="flex items-start gap-3">
@@ -85,7 +86,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
             </div>
             <div className="flex flex-col items-end">
               <div className="flex items-baseline justify-end gap-3">
-                <span className="tabular text-4xl font-bold">{formatPrice(d.quote.price)}</span>
+                <span className="font-display text-5xl font-bold tracking-tight sm:text-6xl">{formatPrice(d.quote.price)}</span>
                 {!d.company.is_index && <span className="text-sm text-ink-400">SAR</span>}
               </div>
               <ChangeText
@@ -240,7 +241,7 @@ function Toggle({
         on ? "border-ink-600 text-ink-100" : "border-ink-800 text-ink-400",
       )}
     >
-      <span className="h-0.5 w-3 rounded" style={{ backgroundColor: on ? color : "#2a3546" }} />
+      <span className="h-0.5 w-3 rounded" style={{ backgroundColor: on ? color : "#363b36" }} />
       {children}
     </button>
   );

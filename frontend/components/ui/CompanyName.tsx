@@ -18,7 +18,7 @@ export function CompanyName({ company, size = "sm", showSector = false }: Compan
         <span
           className={clsx(
             "truncate font-semibold text-ink-100",
-            large ? "text-2xl" : "text-sm",
+            large ? "font-display text-3xl sm:text-4xl" : "text-sm",
           )}
         >
           {company.name_en}
@@ -33,7 +33,7 @@ export function CompanyName({ company, size = "sm", showSector = false }: Compan
         </span>
       </div>
       <div
-        className={clsx("flex items-center gap-2 text-ink-400", large ? "mt-1 text-base" : "text-xs")}
+        className={clsx("flex items-center gap-2 text-ink-400", large ? "mt-1 text-lg text-sand" : "text-xs")}
       >
         <span lang="ar" dir="rtl" className="truncate">
           {company.name_ar}

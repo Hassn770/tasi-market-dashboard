@@ -16,16 +16,16 @@ export interface Candle {
 }
 
 export const CHART_COLORS = {
-  up: "#22c55e",
-  down: "#f43f5e",
-  upVolume: "rgba(34, 197, 94, 0.45)",
-  downVolume: "rgba(244, 63, 94, 0.45)",
-  sma20: "#f5b041",
-  sma50: "#38bdf8",
-  rsi: "#a78bfa",
-  grid: "#121823",
-  border: "#1c2533",
-  text: "#9aa7b9",
+  up: "#2dd4bf",
+  down: "#f97362",
+  upVolume: "rgba(45, 212, 191, 0.40)",
+  downVolume: "rgba(249, 115, 98, 0.40)",
+  sma20: "#e8b04b",
+  sma50: "#8fb8ff",
+  rsi: "#d9c08f",
+  grid: "#171a17",
+  border: "#262a26",
+  text: "#a9b0a6",
 } as const;
 
 export function toCandles(points: HistoryPoint[]): Candle[] {

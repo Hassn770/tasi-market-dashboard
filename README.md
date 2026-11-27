@@ -5,6 +5,7 @@ It pulls daily market data for 20 major TASI companies, computes technical indic
 stock with a transparent **1-10 Opportunity Score**, and raises **unusual-volume, crossover and RSI
 alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financial-terminal dashboard.
 
+![CI](https://github.com/Hassn770/tasi-market-dashboard/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)

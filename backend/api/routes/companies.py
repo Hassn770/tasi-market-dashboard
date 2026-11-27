@@ -32,5 +32,6 @@ async def update_watchlist(
     container: Container = Depends(get_container),
 ) -> CompanyOut:
     company = await CompanyRepository(session).set_watchlist(ticker, body.is_watchlist)
-    await container.cache.delete_pattern("overview:watchlist")
+    await session.commit()
+    await container.cache.delete_pattern("overview*")
     return CompanyOut.model_validate(company)

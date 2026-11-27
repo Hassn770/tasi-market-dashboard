@@ -76,3 +76,40 @@ class SyncOut(BaseModel):
     synced: dict[str, int]
     succeeded: int
     failed: list[str]
+
+
+class FundamentalsOut(BaseModel):
+    market_cap: float | None
+    pe_ratio: float | None
+    forward_pe: float | None
+    price_to_book: float | None
+    dividend_yield: float | None
+    eps: float | None
+    beta: float | None
+    currency: str | None
+    fifty_two_week_high: float | None
+    fifty_two_week_low: float | None
+    pct_from_52w_high: float | None
+
+
+class StockDetailOut(AnalysisOut):
+    fundamentals: FundamentalsOut
+
+
+class MoverOut(BaseModel):
+    company: CompanyOut
+    quote: QuoteOut
+    score: int
+
+
+class MarketSummaryOut(BaseModel):
+    index: AnalysisOut | None
+    market_open: bool
+    server_time: str
+    top_gainer: MoverOut | None
+    top_loser: MoverOut | None
+    most_active: MoverOut | None
+    advancers: int
+    decliners: int
+    rating_distribution: dict[str, int]
+    tracked: int

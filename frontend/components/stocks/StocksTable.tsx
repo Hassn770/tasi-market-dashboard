@@ -1,0 +1,308 @@
+"use client";
+
+import clsx from "clsx";
+import { ArrowDown, ArrowUp, ArrowUpDown, Search, Star, X } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import useSWR from "swr";
+
+import { Card } from "@/components/ui/Card";
+import { ChangeText } from "@/components/ui/ChangeText";
+import { CompanyName } from "@/components/ui/CompanyName";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { TableSkeleton } from "@/components/ui/Skeleton";
+import { useWatchlist } from "@/hooks/useWatchlist";
+import { api, keys } from "@/lib/api";
+import { formatCompact, formatPrice, formatRatio, isNum } from "@/lib/format";
+import {
+  ALL_SECTORS,
+  filterStocks,
+  sectorsOf,
+  sortStocks,
+  type SortDir,
+  type SortKey,
+} from "@/lib/stocks";
+import type { Analysis, Overview } from "@/lib/types";
+
+import { ScoreBadge } from "./ScoreBadge";
+import { ScoreDialog } from "./ScoreDialog";
+import { WatchlistStar } from "./WatchlistStar";
+
+const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
+  { key: "price", label: "Price", className: "text-right" },
+  { key: "change_pct", label: "Change", className: "text-right" },
+  { key: "volume", label: "Volume", className: "text-right hidden md:table-cell" },
+  { key: "rsi", label: "RSI 14", className: "text-right hidden sm:table-cell" },
+];
+
+function rsiClass(rsi: number | null): string {
+  if (!isNum(rsi)) return "text-ink-400";
+  if (rsi >= 70) return "text-down";
+  if (rsi <= 30) return "text-info";
+  if (rsi >= 50) return "text-up";
+  return "text-ink-300";
+}
+
+function TrendChips({ item }: { item: Analysis }) {
+  const { price } = item.quote;
+  const { sma_20, sma_50 } = item.indicators;
+  const chip = (label: string, above: boolean | null) => (
+    <span
+      className={clsx(
+        "rounded px-1 py-px text-[10px] font-medium",
+        above === null ? "bg-ink-800 text-ink-400" : above ? "bg-up/10 text-up" : "bg-down/10 text-down",
+      )}
+      title={above === null ? `${label}: not enough data` : `Price ${above ? "above" : "below"} ${label}`}
+    >
+      {label}
+    </span>
+  );
+  return (
+    <div className="flex gap-1">
+      {chip("SMA20", isNum(sma_20) ? price > sma_20 : null)}
+      {chip("SMA50", isNum(sma_50) ? price > sma_50 : null)}
+    </div>
+  );
+}
+
+interface SortHeaderProps {
+  k: SortKey;
+  label: string;
+  className?: string;
+  sortKey: SortKey;
+  sortDir: SortDir;
+  onSort: (key: SortKey) => void;
+}
+
+function SortHeader({ k, label, className, sortKey, sortDir, onSort }: SortHeaderProps) {
+  const active = sortKey === k;
+  const Icon = !active ? ArrowUpDown : sortDir === "desc" ? ArrowDown : ArrowUp;
+  return (
+    <th
+      scope="col"
+      className={clsx("px-3 py-2.5 font-medium", className)}
+      aria-sort={active ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(k)}
+        className={clsx(
+          "inline-flex items-center gap-1 hover:text-ink-100",
+          active ? "text-accent" : "text-ink-400",
+        )}
+      >
+        {label}
+        <Icon className="size-3" aria-hidden />
+      </button>
+    </th>
+  );
+}
+
+export function StocksTable() {
+  const { data, error, isLoading, mutate } = useSWR<Overview>(keys.overview, () => api.marketOverview());
+  const { toggle, pending, error: watchError, clearError } = useWatchlist();
+
+  const [query, setQuery] = useState("");
+  const [sector, setSector] = useState(ALL_SECTORS);
+  const [watchlistOnly, setWatchlistOnly] = useState(false);
+  const [sortKey, setSortKey] = useState<SortKey>("score");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const items = useMemo(() => data?.items ?? [], [data]);
+  const sectors = useMemo(() => sectorsOf(items), [items]);
+  const rows = useMemo(
+    () => sortStocks(filterStocks(items, { query, sector, watchlistOnly }), sortKey, sortDir),
+    [items, query, sector, watchlistOnly, sortKey, sortDir],
+  );
+  const selectedAnalysis = items.find((i) => i.company.ticker === selected) ?? null;
+  const watchCount = items.filter((i) => i.company.is_watchlist).length;
+
+  function onSort(key: SortKey) {
+    if (key === sortKey) setSortDir((d) => (d === "desc" ? "asc" : "desc"));
+    else {
+      setSortKey(key);
+      setSortDir(key === "ticker" ? "asc" : "desc");
+    }
+  }
+
+  const sortProps = { sortKey, sortDir, onSort };
+
+  return (
+    <Card
+      title={
+        <span>
+          Stocks <span lang="ar" className="font-normal text-ink-400">· الأسهم</span>
+        </span>
+      }
+      subtitle={data ? `${rows.length} of ${data.count} shown · auto-refresh every minute` : undefined}
+    >
+      <div className="flex flex-wrap items-center gap-2 border-b border-ink-700 px-4 py-3">
+        <label className="relative min-w-[14rem] flex-1">
+          <span className="sr-only">Search stocks</span>
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-400" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search ticker, name or الاسم…"
+            className="w-full rounded-md border border-ink-700 bg-ink-850 py-1.5 pl-8 pr-8 text-sm placeholder:text-ink-400 focus:border-accent/60 focus:outline-none"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-100"
+              aria-label="Clear search"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
+        </label>
+        <label>
+          <span className="sr-only">Sector</span>
+          <select
+            value={sector}
+            onChange={(e) => setSector(e.target.value)}
+            className="rounded-md border border-ink-700 bg-ink-850 py-1.5 pl-2 pr-7 text-sm focus:border-accent/60 focus:outline-none"
+          >
+            <option value={ALL_SECTORS}>All sectors · كل القطاعات</option>
+            {sectors.map((s) => (
+              <option key={s.en} value={s.en}>
+                {s.en} · {s.ar}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          onClick={() => setWatchlistOnly((v) => !v)}
+          aria-pressed={watchlistOnly}
+          className={clsx(
+            "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm",
+            watchlistOnly
+              ? "border-accent/50 bg-accent/10 text-accent"
+              : "border-ink-700 text-ink-300 hover:bg-ink-800",
+          )}
+        >
+          <Star className={clsx("size-3.5", watchlistOnly && "fill-current")} aria-hidden />
+          Watchlist
+          <span className="tabular rounded bg-ink-800 px-1 text-[11px] text-ink-300">{watchCount}</span>
+        </button>
+      </div>
+
+      {watchError && (
+        <div className="flex items-center justify-between gap-3 border-b border-down/30 bg-down/10 px-4 py-2 text-xs text-down">
+          <span>{watchError}</span>
+          <button type="button" onClick={clearError} aria-label="Dismiss">
+            <X className="size-3.5" />
+          </button>
+        </div>
+      )}
+
+      {error && !data ? (
+        <ErrorState message={(error as Error).message} onRetry={() => mutate()} />
+      ) : isLoading && !data ? (
+        <TableSkeleton />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="border-b border-ink-700 text-left text-xs uppercase tracking-wider">
+              <tr>
+                <th scope="col" className="w-10 px-3 py-2.5">
+                  <span className="sr-only">Watchlist</span>
+                </th>
+                <SortHeader k="ticker" label="Company" {...sortProps} />
+                {COLUMNS.map((c) => (
+                  <SortHeader key={c.key} k={c.key} label={c.label} className={c.className} {...sortProps} />
+                ))}
+                <th scope="col" className="hidden px-3 py-2.5 font-medium text-ink-400 lg:table-cell">
+                  Trend
+                </th>
+                <SortHeader k="score" label="Score" className="text-center" {...sortProps} />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ink-800">
+              {rows.map((item) => {
+                const { company, quote, indicators, score } = item;
+                const spike = isNum(indicators.volume_ratio) && indicators.volume_ratio >= 2;
+                return (
+                  <tr key={company.ticker} className="group transition hover:bg-ink-850">
+                    <td className="px-3 py-2.5">
+                      <WatchlistStar
+                        active={company.is_watchlist}
+                        busy={pending.has(company.ticker)}
+                        onToggle={() => void toggle(company)}
+                        label={company.name_en}
+                      />
+                    </td>
+                    <td className="max-w-[18rem] px-3 py-2.5">
+                      <Link
+                        href={`/stocks/${encodeURIComponent(company.ticker)}`}
+                        className="block hover:[&_span:first-child]:text-accent"
+                      >
+                        <CompanyName company={company} />
+                      </Link>
+                      <span className="text-[11px] text-ink-400">{company.sector_en}</span>
+                    </td>
+                    <td className="tabular px-3 py-2.5 text-right">{formatPrice(quote.price)}</td>
+                    <td className="px-3 py-2.5 text-right">
+                      <ChangeText pct={quote.change_pct} />
+                    </td>
+                    <td className="hidden px-3 py-2.5 text-right md:table-cell">
+                      <div className="tabular">{formatCompact(quote.volume)}</div>
+                      <div
+                        className={clsx(
+                          "tabular text-[11px]",
+                          spike ? "font-semibold text-accent" : "text-ink-400",
+                        )}
+                        title="Volume vs 30-day average"
+                      >
+                        {formatRatio(indicators.volume_ratio)} avg
+                      </div>
+                    </td>
+                    <td
+                      className={clsx(
+                        "tabular hidden px-3 py-2.5 text-right sm:table-cell",
+                        rsiClass(indicators.rsi_14),
+                      )}
+                    >
+                      {formatPrice(indicators.rsi_14, 1)}
+                    </td>
+                    <td className="hidden px-3 py-2.5 lg:table-cell">
+                      <TrendChips item={item} />
+                    </td>
+                    <td className="px-3 py-2.5 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setSelected(company.ticker)}
+                        className="rounded-full transition hover:scale-110 focus-visible:outline focus-visible:outline-accent"
+                        title={`${score.rating}: ${score.reasons.map((r) => r.text).join(" · ")}`}
+                      >
+                        <ScoreBadge score={score.score} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="px-4 py-10 text-center text-sm text-ink-400">
+                    {watchlistOnly && watchCount === 0
+                      ? "Your watchlist is empty. Tap ☆ on any stock to add it."
+                      : "No stocks match your filters."}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+          {data && data.unavailable.length > 0 && (
+            <p className="border-t border-ink-800 px-4 py-2 text-xs text-ink-400">
+              Data temporarily unavailable for: {data.unavailable.join(", ")}
+            </p>
+          )}
+        </div>
+      )}
+      <ScoreDialog analysis={selectedAnalysis} onClose={() => setSelected(null)} />
+    </Card>
+  );
+}

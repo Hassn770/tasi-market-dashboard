@@ -1,0 +1,228 @@
+"""Market data pipeline: yfinance -> PostgreSQL/SQLite -> Redis.
+
+Read path for a ticker's daily history:
+
+1. Redis (TTL 5 min during Tadawul hours, 1 h otherwise)
+2. yfinance live download, persisted to the database on success
+3. Database fallback when yfinance fails, returns nothing, or is rate limited
+   (after a rate-limit response, live calls are paused for a cool-down period)
+"""
+
+import asyncio
+import logging
+import time
+from dataclasses import dataclass
+from datetime import date
+from enum import StrEnum
+from typing import Protocol
+
+import pandas as pd
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from core.config import Settings
+from core.exceptions import MarketDataUnavailableError, ProviderRateLimitedError
+from repositories.companies import CompanyRepository
+from repositories.prices import PriceRepository
+from services.cache import Cache
+from services.indicators import OHLCV_COLUMNS
+
+logger = logging.getLogger(__name__)
+
+
+class DataSource(StrEnum):
+    CACHE = "cache"
+    LIVE = "live"
+    DATABASE = "database"
+
+
+@dataclass(frozen=True, slots=True)
+class HistoryResult:
+    ticker: str
+    frame: pd.DataFrame
+    source: DataSource
+
+
+@dataclass(frozen=True, slots=True)
+class Quote:
+    ticker: str
+    price: float
+    previous_close: float | None
+    change: float | None
+    change_pct: float | None
+    open: float
+    high: float
+    low: float
+    volume: int
+    as_of: date
+
+
+class PriceProvider(Protocol):
+    async def fetch_history(self, ticker: str, period: str) -> pd.DataFrame:
+        """Return a daily OHLCV frame (lower-case columns, DatetimeIndex) or raise."""
+        ...
+
+
+def normalize_ohlcv(raw: pd.DataFrame) -> pd.DataFrame:
+    """Normalise a provider frame to lower-case OHLCV columns on a tz-naive date index."""
+    if raw is None or raw.empty:
+        return pd.DataFrame(columns=list(OHLCV_COLUMNS), index=pd.DatetimeIndex([], name="date"))
+    frame = raw.copy()
+    if isinstance(frame.columns, pd.MultiIndex):
+        frame.columns = frame.columns.get_level_values(0)
+    frame.columns = [str(c).strip().lower() for c in frame.columns]
+    frame = frame[list(OHLCV_COLUMNS)]
+    index = pd.DatetimeIndex(frame.index)
+    if index.tz is not None:
+        index = index.tz_localize(None)
+    frame.index = index.normalize().rename("date")
+    frame = frame[~frame.index.duplicated(keep="last")].sort_index()
+    frame = frame.dropna(subset=["close"])
+    frame["volume"] = frame["volume"].fillna(0).astype("int64")
+    for col in ("open", "high", "low"):
+        frame[col] = frame[col].fillna(frame["close"])
+    return frame.astype({"open": float, "high": float, "low": float, "close": float})
+
+
+class YFinanceProvider:
+    """Thin async adapter over the blocking yfinance client."""
+
+    async def fetch_history(self, ticker: str, period: str) -> pd.DataFrame:
+        return await asyncio.to_thread(self._fetch_sync, ticker, period)
+
+    @staticmethod
+    def _fetch_sync(ticker: str, period: str) -> pd.DataFrame:
+        import yfinance as yf
+        from yfinance.exceptions import YFRateLimitError
+
+        try:
+            raw = yf.Ticker(ticker).history(
+                period=period, interval="1d", auto_adjust=False, actions=False, raise_errors=True
+            )
+        except YFRateLimitError as exc:
+            raise ProviderRateLimitedError(str(exc)) from exc
+        return normalize_ohlcv(raw)
+
+
+class MarketDataService:
+    def __init__(
+        self,
+        settings: Settings,
+        provider: PriceProvider,
+        cache: Cache,
+        session_factory: async_sessionmaker[AsyncSession],
+    ) -> None:
+        self._settings = settings
+        self._provider = provider
+        self._cache = cache
+        self._session_factory = session_factory
+        self._cooldown_until = 0.0
+        self._semaphore = asyncio.Semaphore(settings.fetch_concurrency)
+
+    @staticmethod
+    def _cache_key(ticker: str) -> str:
+        return f"ohlcv:{ticker}"
+
+    @property
+    def rate_limited(self) -> bool:
+        return time.monotonic() < self._cooldown_until
+
+    async def get_history(self, ticker: str, *, force_refresh: bool = False) -> HistoryResult:
+        key = self._cache_key(ticker)
+        if not force_refresh:
+            cached = await self._cache.get_frame(key)
+            if cached is not None and not cached.empty:
+                return HistoryResult(ticker, cached, DataSource.CACHE)
+
+        live = await self._fetch_live(ticker)
+        if live is not None:
+            await self._persist(ticker, live)
+            await self._cache.set_frame(key, live)
+            return HistoryResult(ticker, live, DataSource.LIVE)
+
+        stored = await self._load_stored(ticker)
+        if stored.empty:
+            raise MarketDataUnavailableError(ticker)
+        # Cache the fallback briefly so a provider outage doesn't hammer the database.
+        await self._cache.set_frame(key, stored, ttl=self._settings.cache_ttl_trading_seconds)
+        return HistoryResult(ticker, stored, DataSource.DATABASE)
+
+    async def _fetch_live(self, ticker: str) -> pd.DataFrame | None:
+        if self.rate_limited:
+            logger.info("Provider cooling down, serving %s from database", ticker)
+            return None
+        async with self._semaphore:
+            try:
+                frame = await self._provider.fetch_history(ticker, self._settings.history_period)
+            except ProviderRateLimitedError:
+                self._cooldown_until = time.monotonic() + self._settings.rate_limit_cooldown_seconds
+                logger.warning(
+                    "yfinance rate limit hit; pausing live fetches for %ss",
+                    self._settings.rate_limit_cooldown_seconds,
+                )
+                return None
+            except Exception as exc:
+                logger.warning("Live fetch failed for %s: %s", ticker, exc)
+                return None
+        if frame is None or frame.empty:
+            logger.warning("Provider returned no rows for %s", ticker)
+            return None
+        return normalize_ohlcv(frame)
+
+    async def _persist(self, ticker: str, frame: pd.DataFrame) -> None:
+        try:
+            async with self._session_factory() as session:
+                if await CompanyRepository(session).get(ticker) is None:
+                    return
+                await PriceRepository(session).upsert_frame(ticker, frame)
+                await session.commit()
+        except Exception:
+            logger.exception("Failed to persist price history for %s", ticker)
+
+    async def _load_stored(self, ticker: str) -> pd.DataFrame:
+        async with self._session_factory() as session:
+            return await PriceRepository(session).load_frame(ticker)
+
+    async def get_quote(self, ticker: str) -> tuple[Quote, DataSource]:
+        result = await self.get_history(ticker)
+        return quote_from_frame(ticker, result.frame), result.source
+
+    async def sync_all(self) -> dict[str, int]:
+        """Force-refresh every tracked ticker (including the index). Returns rows per ticker."""
+        async with self._session_factory() as session:
+            companies = await CompanyRepository(session).list(include_index=True)
+        tickers = [c.ticker for c in companies]
+
+        async def _one(ticker: str) -> tuple[str, int]:
+            try:
+                result = await self.get_history(ticker, force_refresh=True)
+            except MarketDataUnavailableError:
+                return ticker, 0
+            return ticker, len(result.frame) if result.source is DataSource.LIVE else 0
+
+        pairs = await asyncio.gather(*(_one(t) for t in tickers))
+        await self._cache.delete_pattern("analysis:*")
+        await self._cache.delete_pattern("overview*")
+        return dict(pairs)
+
+
+def quote_from_frame(ticker: str, frame: pd.DataFrame) -> Quote:
+    """Build a quote from the latest bar (and the previous close for change)."""
+    if frame.empty:
+        raise MarketDataUnavailableError(ticker, "empty history")
+    last = frame.iloc[-1]
+    prev_close = float(frame["close"].iloc[-2]) if len(frame) > 1 else None
+    price = float(last["close"])
+    change = price - prev_close if prev_close is not None else None
+    change_pct = (change / prev_close * 100.0) if change is not None and prev_close else None
+    return Quote(
+        ticker=ticker,
+        price=round(price, 4),
+        previous_close=round(prev_close, 4) if prev_close is not None else None,
+        change=round(change, 4) if change is not None else None,
+        change_pct=round(change_pct, 4) if change_pct is not None else None,
+        open=round(float(last["open"]), 4),
+        high=round(float(last["high"]), 4),
+        low=round(float(last["low"]), 4),
+        volume=int(last["volume"]),
+        as_of=pd.Timestamp(frame.index[-1]).date(),
+    )

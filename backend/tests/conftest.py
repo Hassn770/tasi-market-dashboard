@@ -1,0 +1,99 @@
+import asyncio
+from collections.abc import AsyncIterator
+
+import fakeredis
+import pandas as pd
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from core.config import Settings
+from core.container import Container, build_container
+from core.exceptions import ProviderRateLimitedError
+from main import create_app
+from tests.factories import uptrend
+
+
+class FakeProvider:
+    """In-memory price provider; per-ticker frames or errors can be injected."""
+
+    def __init__(self, default: pd.DataFrame | None = None) -> None:
+        self.frames: dict[str, pd.DataFrame] = {}
+        self.default = default if default is not None else uptrend()
+        self.fail: set[str] = set()
+        self.rate_limited = False
+        self.calls: list[str] = []
+
+    async def fetch_history(self, ticker: str, period: str) -> pd.DataFrame:
+        self.calls.append(ticker)
+        await asyncio.sleep(0)
+        if self.rate_limited:
+            raise ProviderRateLimitedError("Too Many Requests")
+        if ticker in self.fail:
+            raise ConnectionError("network down")
+        return self.frames.get(ticker, self.default).copy()
+
+
+class RecordingNotifier:
+    enabled = True
+
+    def __init__(self) -> None:
+        self.messages: list[str] = []
+
+    async def send(self, text: str) -> bool:
+        self.messages.append(text)
+        return True
+
+
+@pytest.fixture
+def settings(tmp_path) -> Settings:
+    return Settings(
+        environment="test",
+        database_url="",
+        sqlite_url=f"sqlite+aiosqlite:///{tmp_path / 'test.db'}",
+        scanner_enabled=False,
+        seed_on_startup=True,
+        log_level="WARNING",
+    )
+
+
+@pytest.fixture
+def provider() -> FakeProvider:
+    return FakeProvider()
+
+
+@pytest.fixture
+def notifier() -> RecordingNotifier:
+    return RecordingNotifier()
+
+
+@pytest.fixture
+def redis_client():
+    return fakeredis.FakeAsyncRedis()
+
+
+@pytest.fixture
+async def app_and_container(settings, provider, notifier, redis_client):
+    holder: dict[str, Container] = {}
+
+    async def factory(s: Settings) -> Container:
+        container = await build_container(
+            s, provider=provider, redis_client=redis_client, notifier=notifier
+        )
+        holder["c"] = container
+        return container
+
+    app = create_app(settings, container_factory=factory)
+    async with app.router.lifespan_context(app):
+        yield app, holder["c"]
+
+
+@pytest.fixture
+async def client(app_and_container) -> AsyncIterator[AsyncClient]:
+    app, _ = app_and_container
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        yield ac
+
+
+@pytest.fixture
+def container(app_and_container) -> Container:
+    return app_and_container[1]

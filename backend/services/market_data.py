@@ -187,8 +187,11 @@ class MarketDataService:
         live = await self._fetch_live(ticker)
         if live is not None:
             await self._persist(ticker, live)
-            await self._cache.set_frame(key, live)
-            return HistoryResult(ticker, live, DataSource.LIVE)
+            # Some symbols (notably ^TASI.SR) sometimes come back with only the latest
+            # session; merging with stored bars keeps the full history available.
+            merged = merge_history(await self._load_stored(ticker), live)
+            await self._cache.set_frame(key, merged)
+            return HistoryResult(ticker, merged, DataSource.LIVE)
 
         stored = await self._load_stored(ticker)
         if stored.empty:
@@ -281,6 +284,18 @@ class MarketDataService:
         await self._cache.delete_pattern("analysis:*")
         await self._cache.delete_pattern("overview*")
         return dict(pairs)
+
+
+def merge_history(stored: pd.DataFrame, live: pd.DataFrame) -> pd.DataFrame:
+    """Union of stored and freshly fetched bars; fresh values win on overlapping dates."""
+    if stored.empty:
+        return live
+    if live.empty:
+        return stored
+    combined = pd.concat([stored, live])
+    combined = combined[~combined.index.duplicated(keep="last")].sort_index()
+    combined.index.name = "date"
+    return combined.astype({"open": float, "high": float, "low": float, "close": float})
 
 
 def quote_from_frame(ticker: str, frame: pd.DataFrame) -> Quote:

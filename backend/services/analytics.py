@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from dataclasses import replace
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -12,12 +13,26 @@ from models import Company
 from repositories.companies import CompanyRepository, normalize_ticker
 from services.cache import Cache
 from services.indicators import compute_score, enrich, snapshot_from
-from services.market_data import MarketDataService, fifty_two_week_range, quote_from_frame
+from services.market_data import MarketDataService, Quote, fifty_two_week_range, quote_from_frame
 from services.market_hours import is_market_open, now_riyadh
 
 logger = logging.getLogger(__name__)
 
 MIN_SESSIONS = 1
+FULL_YEAR_SESSIONS = 200
+
+
+def with_previous_close(quote: Quote, previous_close: float | None) -> Quote:
+    """Fill change fields from an externally supplied previous close."""
+    if previous_close is None or previous_close <= 0:
+        return quote
+    change = quote.price - previous_close
+    return replace(
+        quote,
+        previous_close=round(previous_close, 4),
+        change=round(change, 4),
+        change_pct=round(change / previous_close * 100.0, 4),
+    )
 
 
 def _round(value: Any, digits: int = 4) -> float | None:
@@ -89,6 +104,11 @@ class AnalyticsService:
         snapshot = snapshot_from(enriched)
         score = compute_score(snapshot)
         quote = quote_from_frame(company.ticker, history.frame)
+        if quote.previous_close is None:
+            # Yahoo serves only the latest session for some symbols (e.g. ^TASI.SR);
+            # its quote endpoint still knows the previous close.
+            fundamentals = await self._market_data.get_fundamentals(company.ticker)
+            quote = with_previous_close(quote, fundamentals.get("previous_close"))
         last = enriched.iloc[-1]
 
         payload: dict[str, Any] = {
@@ -185,6 +205,9 @@ class AnalyticsService:
         )
         history = await self._market_data.get_history(analysis["company"]["ticker"])
         high_52w, low_52w = fifty_two_week_range(history.frame)
+        if len(history.frame) < FULL_YEAR_SESSIONS:
+            high_52w = fundamentals.get("provider_52w_high") or high_52w
+            low_52w = fundamentals.get("provider_52w_low") or low_52w
         price = analysis["quote"]["price"]
         return {
             **analysis,

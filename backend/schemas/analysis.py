@@ -87,6 +87,7 @@ class FundamentalsOut(BaseModel):
     eps: float | None
     beta: float | None
     currency: str | None
+    previous_close: float | None = None
     fifty_two_week_high: float | None
     fifty_two_week_low: float | None
     pct_from_52w_high: float | None

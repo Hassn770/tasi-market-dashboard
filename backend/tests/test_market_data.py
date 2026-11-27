@@ -81,3 +81,16 @@ async def test_single_session_still_produces_a_quote(client, provider):
     assert body["quote"]["price"] > 0
     assert body["quote"]["change_pct"] is None
     assert 1 <= body["score"]["score"] <= 10
+
+
+async def test_single_session_uses_provider_previous_close(client, provider):
+    frame = uptrend(1)
+    frame["close"] = 9923.65
+    provider.frames["^TASI.SR"] = frame
+    provider.previous_close["^TASI.SR"] = 9913.98
+    body = (await client.get("/api/v1/stocks/%5ETASI.SR")).json()
+    assert body["quote"]["previous_close"] == 9913.98
+    assert body["quote"]["change"] == 9.67
+    assert body["quote"]["change_pct"] == round(9.67 / 9913.98 * 100, 4)
+    assert body["fundamentals"]["fifty_two_week_high"] == 13949.13
+    assert body["fundamentals"]["fifty_two_week_low"] == 9903.61

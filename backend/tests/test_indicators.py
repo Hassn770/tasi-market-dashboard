@@ -2,15 +2,21 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from core.config import Settings
+from models import AlertType, Company
+from services.alerts import evaluate_rules
 from services.indicators import (
     CrossType,
+    Rating,
     average_volume,
+    compute_score,
     detect_crossover,
     enrich,
     rsi,
     sma,
+    snapshot_from,
 )
-from tests.factories import make_ohlcv
+from tests.factories import make_ohlcv, uptrend
 
 
 def _reference_rsi(closes: list[float], period: int) -> float:
@@ -102,3 +108,88 @@ def test_detect_golden_and_death_cross():
 def test_detect_crossover_none_in_steady_trend():
     frame = enrich(make_ohlcv(np.linspace(10, 30, 120)))
     assert detect_crossover(frame, lookback=5) is None
+
+
+# ---------------------------------------------------------------------------
+# SMA 20 / SMA 50 on a realistic series
+# ---------------------------------------------------------------------------
+
+
+def test_sma_20_and_50_match_window_means():
+    closes = 30 + np.cumsum(np.random.default_rng(9).normal(0, 0.5, 120))
+    out = enrich(make_ohlcv(closes))
+    assert out["sma_20"].iloc[-1] == pytest.approx(closes[-20:].mean())
+    assert out["sma_50"].iloc[-1] == pytest.approx(closes[-50:].mean())
+    assert out["sma_20"].iloc[:19].isna().all()
+    assert out["sma_50"].iloc[:49].isna().all()
+
+
+# ---------------------------------------------------------------------------
+# End-to-end: OHLCV -> indicators -> 1-10 Opportunity Score
+# ---------------------------------------------------------------------------
+
+
+def _golden_cross_frame():
+    closes = np.concatenate([np.linspace(50, 40, 60), np.linspace(40, 52, 25)])
+    frame = enrich(make_ohlcv(closes))
+    spread = frame["sma_20"] - frame["sma_50"]
+    crossed = frame.index[(spread.shift(1) <= 0) & (spread > 0)][0]
+    return frame.loc[:crossed]
+
+
+def test_score_pipeline_flags_golden_cross():
+    result = compute_score(snapshot_from(_golden_cross_frame()))
+    texts = [r.text for r in result.reasons]
+    assert "Golden Cross momentum" in texts
+    assert result.breakdown["trend"] == 4.0
+    assert 1 <= result.score <= 10
+
+
+def test_score_is_bounded_and_rated_for_any_series():
+    rng = np.random.default_rng(123)
+    for _ in range(25):
+        closes = 50 * np.exp(np.cumsum(rng.normal(0, 0.02, 90)))
+        volumes = rng.integers(1e5, 5e6, 90)
+        result = compute_score(snapshot_from(enrich(make_ohlcv(closes, volumes))))
+        assert 1 <= result.score <= 10
+        assert isinstance(result.rating, Rating)
+        assert result.reasons
+
+
+# ---------------------------------------------------------------------------
+# Unusual volume: the >= 2.0x 30-day-average threshold
+# ---------------------------------------------------------------------------
+
+_COMPANY = Company(
+    ticker="1120.SR",
+    name_en="Al Rajhi Bank",
+    name_ar="مصرف الراجحي",
+    sector_en="Banks",
+    sector_ar="البنوك",
+    is_watchlist=False,
+    is_index=False,
+)
+
+
+def _with_last_volume(multiple: float):
+    frame = uptrend(80)
+    frame["volume"] = 1_000_000  # flat baseline => 30D average is exactly 1,000,000
+    frame.iloc[-1, frame.columns.get_loc("volume")] = int(1_000_000 * multiple)
+    return enrich(frame)
+
+
+@pytest.mark.parametrize(
+    ("multiple", "expected"),
+    [(1.0, False), (1.99, False), (2.0, True), (2.4, True), (6.0, True)],
+)
+def test_volume_spike_threshold(multiple, expected):
+    enriched = _with_last_volume(multiple)
+    assert enriched["avg_volume_30"].iloc[-1] == pytest.approx(1_000_000)
+    assert enriched["volume_ratio"].iloc[-1] == pytest.approx(multiple)
+    types = {c.alert_type for c in evaluate_rules(_COMPANY, enriched, Settings(database_url=""))}
+    assert (AlertType.VOLUME_SPIKE in types) is expected
+
+
+def test_volume_spike_reason_in_score():
+    result = compute_score(snapshot_from(_with_last_volume(2.4)))
+    assert any(r.text.startswith("Volume 2.4x above 30D avg") for r in result.reasons)

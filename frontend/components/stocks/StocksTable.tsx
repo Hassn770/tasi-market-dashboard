@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { ArrowDown, ArrowUp, ArrowUpDown, Search, Star, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Flame, Search, Star, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
@@ -49,18 +49,41 @@ function TrendChips({ item }: { item: Analysis }) {
   const chip = (label: string, above: boolean | null) => (
     <span
       className={clsx(
-        "rounded px-1 py-px text-[10px] font-medium",
-        above === null ? "bg-ink-800 text-ink-400" : above ? "bg-up/10 text-up" : "bg-down/10 text-down",
+        "inline-flex items-center gap-0.5 rounded-full border px-1.5 py-px text-[10px] font-semibold",
+        above === null
+          ? "border-ink-700 text-ink-400"
+          : above
+            ? "border-up/30 bg-up/10 text-up"
+            : "border-down/30 bg-down/10 text-down",
       )}
       title={above === null ? `${label}: not enough data` : `Price ${above ? "above" : "below"} ${label}`}
     >
-      {label}
+      {label.replace("SMA", "")}
+      <span aria-hidden>{above === null ? "·" : above ? "▲" : "▼"}</span>
+      <span className="sr-only">{above === null ? "no data" : above ? "above" : "below"}</span>
     </span>
   );
   return (
     <div className="flex gap-1">
       {chip("SMA20", isNum(sma_20) ? price > sma_20 : null)}
       {chip("SMA50", isNum(sma_50) ? price > sma_50 : null)}
+    </div>
+  );
+}
+
+function RsiMeter({ rsi }: { rsi: number | null }) {
+  return (
+    <div className="ml-auto w-16">
+      <div className={clsx("tabular text-right", rsiClass(rsi))}>{formatPrice(rsi, 1)}</div>
+      <div className="relative mt-1 h-1 rounded-full bg-ink-700" aria-hidden>
+        <span className="absolute inset-y-0 left-[30%] right-[30%] bg-ink-600" />
+        {isNum(rsi) && (
+          <span
+            className="absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink-100 ring-2 ring-ink-900"
+            style={{ left: `${Math.min(100, Math.max(0, rsi))}%` }}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -242,11 +265,17 @@ export function StocksTable() {
                       >
                         <CompanyName company={company} />
                       </Link>
-                      <span className="text-[11px] text-ink-400">{company.sector_en}</span>
                     </td>
                     <td className="tabular px-3 py-2.5 text-right">{formatPrice(quote.price)}</td>
                     <td className="px-3 py-2.5 text-right">
-                      <ChangeText pct={quote.change_pct} />
+                      <ChangeText
+                        pct={quote.change_pct}
+                        className={clsx(
+                          "rounded-full px-2 py-0.5 text-xs font-semibold",
+                          isNum(quote.change_pct) && quote.change_pct > 0 && "bg-up/10",
+                          isNum(quote.change_pct) && quote.change_pct < 0 && "bg-down/10",
+                        )}
+                      />
                     </td>
                     <td className="hidden px-3 py-2.5 text-right md:table-cell">
                       <div className="tabular">{formatCompact(quote.volume)}</div>
@@ -257,16 +286,12 @@ export function StocksTable() {
                         )}
                         title="Volume vs 30-day average"
                       >
+                        {spike && <Flame className="mr-0.5 inline size-3" aria-hidden />}
                         {formatRatio(indicators.volume_ratio)} avg
                       </div>
                     </td>
-                    <td
-                      className={clsx(
-                        "tabular hidden px-3 py-2.5 text-right sm:table-cell",
-                        rsiClass(indicators.rsi_14),
-                      )}
-                    >
-                      {formatPrice(indicators.rsi_14, 1)}
+                    <td className="hidden px-3 py-2.5 text-right sm:table-cell">
+                      <RsiMeter rsi={indicators.rsi_14} />
                     </td>
                     <td className="hidden px-3 py-2.5 lg:table-cell">
                       <TrendChips item={item} />

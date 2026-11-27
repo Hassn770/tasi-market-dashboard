@@ -14,7 +14,13 @@ alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financi
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-110%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-115%20passing-brightgreen)
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+<sub>Screenshot rendered with synthetic demo data.</sub>
+
+![Stock detail](docs/screenshots/stock-detail.png)
 
 ---
 
@@ -27,9 +33,9 @@ alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financi
 | **Market-aware Redis caching** | 5-minute TTL during Tadawul hours (Sun-Thu 10:00-15:00 AST), 1 hour off-hours, 6 hours for fundamentals. A Redis outage degrades to cache misses, never to errors |
 | **Resilient data pipeline** | yfinance → PostgreSQL → Redis. When Yahoo fails or rate-limits, the API serves stored history and pauses live calls for a cool-down |
 | **Alert engine** | Volume spikes (≥ 2x the 30D average), Golden/Death Cross, RSI overbought/oversold. Idempotent per ticker, type and session, with optional Telegram push |
-| **Terminal-style dashboard** | Next.js App Router + TypeScript + Tailwind: live index header, sortable/filterable stocks table, optimistic watchlist, alerts feed, candlestick chart with SMA overlays, volume and a synchronised RSI pane |
+| **"Najd Night" dashboard** | Next.js App Router + TypeScript + Tailwind with its own visual identity (sand-gold accent, Najdi star pattern, colour-blind-checked teal/coral for gains and losses): scrolling quote tape, index hero with an interactive 12-month area chart, market-pulse gauge and breadth bar, a sector-grouped market heat map built on a hand-written squarified treemap, top setups with score reasons, sector strength bars, sortable/filterable stocks table with RSI meters, optimistic watchlist, alerts feed, candlestick chart with SMA overlays, volume and a synchronised RSI pane |
 | **Zero-setup local mode** | PostgreSQL unreachable or not configured → automatic SQLite fallback |
-| **Quality** | 79 pytest + 31 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
+| **Quality** | 79 pytest + 36 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
 
 ## System architecture
 
@@ -263,7 +269,7 @@ Every setting is an environment variable, documented in [`.env.example`](.env.ex
 # Backend: 79 tests, fully offline (fake yfinance, fakeredis, recording notifier)
 cd backend && pytest -q && ruff check . && ruff format --check .
 
-# Frontend: 31 tests + lint + strict type-check + production build
+# Frontend: 36 tests + lint + strict type-check + production build
 cd frontend && npm test && npm run lint && npm run typecheck && npm run build
 ```
 

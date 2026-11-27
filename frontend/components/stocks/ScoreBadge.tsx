@@ -1,14 +1,4 @@
-import clsx from "clsx";
-
-import { scoreTone, type ScoreTone } from "@/lib/stocks";
-
-const toneStyles: Record<ScoreTone, string> = {
-  strong: "bg-up/20 text-up ring-up/50",
-  positive: "bg-emerald-500/10 text-emerald-300 ring-emerald-400/30",
-  neutral: "bg-accent/10 text-accent ring-accent/30",
-  weak: "bg-orange-500/10 text-orange-300 ring-orange-400/30",
-  "very-weak": "bg-down/15 text-down ring-down/40",
-};
+import { ScoreRing } from "@/components/ui/ScoreRing";
 
 interface ScoreBadgeProps {
   score: number;
@@ -16,20 +6,9 @@ interface ScoreBadgeProps {
   className?: string;
 }
 
+const px = { sm: 30, md: 40, lg: 72 } as const;
+const stroke = { sm: 3, md: 3.5, lg: 5 } as const;
+
 export function ScoreBadge({ score, size = "md", className }: ScoreBadgeProps) {
-  return (
-    <span
-      className={clsx(
-        "tabular inline-grid place-items-center rounded-full font-bold ring-1",
-        toneStyles[scoreTone(score)],
-        size === "sm" && "size-7 text-xs",
-        size === "md" && "size-9 text-sm",
-        size === "lg" && "size-16 text-2xl",
-        className,
-      )}
-      aria-label={`Opportunity score ${score} out of 10`}
-    >
-      {score}
-    </span>
-  );
+  return <ScoreRing score={score} size={px[size]} stroke={stroke[size]} className={className} />;
 }

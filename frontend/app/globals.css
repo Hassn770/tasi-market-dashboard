@@ -1,23 +1,53 @@
 @import "tailwindcss";
 
+/*
+  "Najd Night" theme: a warm charcoal base, desert-sand gold as the brand accent,
+  teal for gains and coral for losses (checked for red/green colour-blind separation),
+  and a faint Najdi eight-point-star lattice as the brand texture.
+*/
 @theme {
-  --color-ink-950: #07090d;
-  --color-ink-900: #0b0f16;
-  --color-ink-850: #0f141d;
-  --color-ink-800: #131a25;
-  --color-ink-700: #1c2533;
-  --color-ink-600: #2a3546;
-  --color-ink-400: #6b7a90;
-  --color-ink-300: #9aa7b9;
-  --color-ink-100: #e6ebf2;
-  --color-up: #22c55e;
-  --color-down: #f43f5e;
-  --color-accent: #f5b041;
-  --color-info: #38bdf8;
+  --color-ink-950: #090a09;
+  --color-ink-900: #0f110f;
+  --color-ink-850: #141714;
+  --color-ink-800: #1a1d1a;
+  --color-ink-700: #262a26;
+  --color-ink-600: #363b36;
+  --color-ink-400: #7d857c;
+  --color-ink-300: #a9b0a6;
+  --color-ink-100: #efeee6;
+  --color-up: #2dd4bf;
+  --color-down: #f97362;
+  --color-accent: #e8b04b;
+  --color-sand: #d9c08f;
+  --color-palm: #1f7a55;
+  --color-info: #8fb8ff;
 
-  --font-sans: "Inter", "Segoe UI", "Noto Sans Arabic", "SF Pro Text", system-ui, sans-serif;
-  --font-arabic: "Noto Sans Arabic", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: var(--font-body), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-body), system-ui, sans-serif;
+  --font-arabic: var(--font-ar), "Segoe UI", Tahoma, sans-serif;
+  --font-mono: var(--font-jb), ui-monospace, Menlo, Consolas, monospace;
+
+  --animate-marquee: marquee 60s linear infinite;
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 :root {
@@ -33,10 +63,19 @@ body {
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(232 176 75 / 0.07), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 10%, rgb(31 122 85 / 0.10), transparent 60%);
+  background-attachment: fixed;
 }
 
 [lang="ar"] {
   font-family: var(--font-arabic);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .tabular {
@@ -44,11 +83,33 @@ body {
   font-family: var(--font-mono);
 }
 
+/* Najdi eight-point star lattice, used at low opacity behind hero panels. */
+.najd-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23e8b04b' stroke-width='1'%3E%3Cpath d='M28 8l6 14 14 6-14 6-6 14-6-14-14-6 14-6z'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Cpath d='M0 0l8 8M56 0l-8 8M0 56l8-8M56 56l-8-8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+.panel {
+  border: 1px solid var(--color-ink-700);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 40%),
+    color-mix(in srgb, var(--color-ink-900) 88%, transparent);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.04) inset,
+    0 20px 40px -24px rgb(0 0 0 / 0.6);
+}
+
+.sand-text {
+  background: linear-gradient(100deg, #f5deb0 0%, var(--color-accent) 45%, #b9822b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
-/* Thin scrollbars for the terminal look */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-ink-600) transparent;
@@ -75,8 +136,16 @@ body {
   animation: shimmer 1.4s infinite;
 }
 
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .skeleton::after {
+  .skeleton::after,
+  .marquee-track {
+    animation: none;
+  }
+  .animate-rise {
     animation: none;
   }
 }

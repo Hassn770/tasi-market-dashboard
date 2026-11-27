@@ -32,6 +32,23 @@ class FakeProvider:
             raise ConnectionError("network down")
         return self.frames.get(ticker, self.default).copy()
 
+    async def fetch_fundamentals(self, ticker: str) -> dict:
+        self.calls.append(f"fundamentals:{ticker}")
+        if self.rate_limited:
+            raise ProviderRateLimitedError("Too Many Requests")
+        if ticker in self.fail:
+            raise ConnectionError("network down")
+        return {
+            "market_cap": 1.5e12,
+            "pe_ratio": 16.4,
+            "forward_pe": float("nan"),
+            "price_to_book": 4.1,
+            "dividend_yield": 5.8,
+            "eps": 1.75,
+            "beta": None,
+            "currency": "SAR",
+        }
+
 
 class RecordingNotifier:
     enabled = True

@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #07090d;
+  --color-ink-900: #0b0f16;
+  --color-ink-850: #0f141d;
+  --color-ink-800: #131a25;
+  --color-ink-700: #1c2533;
+  --color-ink-600: #2a3546;
+  --color-ink-400: #6b7a90;
+  --color-ink-300: #9aa7b9;
+  --color-ink-100: #e6ebf2;
+  --color-up: #22c55e;
+  --color-down: #f43f5e;
+  --color-accent: #f5b041;
+  --color-info: #38bdf8;
+
+  --font-sans: "Inter", "Segoe UI", "Noto Sans Arabic", "SF Pro Text", system-ui, sans-serif;
+  --font-arabic: "Noto Sans Arabic", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--color-ink-950);
+  color: var(--color-ink-100);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+[lang="ar"] {
+  font-family: var(--font-arabic);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+/* Thin scrollbars for the terminal look */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-600) transparent;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-ink-800);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}

@@ -1,94 +1,115 @@
-# TASI Tracker: Saudi Stock Market Analytics & Alert Platform
+# TASI Tracker: Saudi Stock Market Analytics & Alert Dashboard
 
-A production-style analytics backend for the Saudi Exchange (Tadawul All Share Index, **TASI**).
-It pulls daily market data for 20 major TASI companies, computes technical indicators,
-ranks every stock with a transparent **1-10 Opportunity Score**, and raises **unusual-volume,
-crossover and RSI alerts**, with optional Telegram push notifications.
+A full-stack analytics platform for the Saudi Exchange (Tadawul All Share Index, **TASI**).
+It pulls daily market data for 20 major TASI companies, computes technical indicators, ranks every
+stock with a transparent **1-10 Opportunity Score**, and raises **unusual-volume, crossover and RSI
+alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financial-terminal dashboard.
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-61%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-98%20passing-brightgreen)
 
 ---
 
-## Highlights
+## Key engineering highlights
 
 | Area | What it does |
 | --- | --- |
-| **Indicators** | SMA 20, SMA 50, RSI 14 (Wilder smoothing), 30-day average volume and relative volume, all vectorised with pandas/numpy |
-| **Opportunity Score** | Explainable 1-10 score from trend alignment, RSI momentum zones and volume surge, returned with human-readable reasons such as `"Golden Cross momentum"` or `"Volume 2.4x above 30D avg"` |
-| **Alerts** | Volume spike (≥ 2x the 30D average), Golden/Death Cross, RSI entering overbought/oversold. Idempotent per ticker, type and session |
+| **Async FastAPI backend** | Fully async stack (FastAPI, SQLAlchemy 2.0 async, `redis.asyncio`). The blocking yfinance client runs in worker threads behind a concurrency semaphore |
+| **Automated technical scoring** | SMA 20/50, RSI 14 (Wilder), 30-day average volume and relative volume, combined into an explainable 1-10 score with human-readable reasons such as `"Golden Cross momentum"` or `"Volume 2.4x above 30D avg"` |
+| **Market-aware Redis caching** | 5-minute TTL during Tadawul hours (Sun-Thu 10:00-15:00 AST), 1 hour off-hours, 6 hours for fundamentals. A Redis outage degrades to cache misses, never to errors |
 | **Resilient data pipeline** | yfinance → PostgreSQL → Redis. When Yahoo fails or rate-limits, the API serves stored history and pauses live calls for a cool-down |
-| **Market-aware caching** | Redis TTL of 5 minutes during Tadawul hours (Sun-Thu 10:00-15:00 AST) and 1 hour off-hours. Redis outages degrade to cache misses, never errors |
-| **Zero-setup local mode** | If PostgreSQL is not configured or unreachable, the app falls back to SQLite automatically |
-| **Notifications** | Optional Telegram bot alerts (bilingual company names) |
-| **Quality** | 61 pytest tests (unit + API integration), Ruff lint/format, GitHub Actions CI, Dockerised services with health checks |
+| **Alert engine** | Volume spikes (≥ 2x the 30D average), Golden/Death Cross, RSI overbought/oversold. Idempotent per ticker, type and session, with optional Telegram push |
+| **Terminal-style dashboard** | Next.js App Router + TypeScript + Tailwind: live index header, sortable/filterable stocks table, optimistic watchlist, alerts feed, candlestick chart with SMA overlays, volume and a synchronised RSI pane |
+| **Zero-setup local mode** | PostgreSQL unreachable or not configured → automatic SQLite fallback |
+| **Quality** | 67 pytest + 31 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
 
-## Architecture
+## System architecture
 
 ```mermaid
 flowchart LR
-    YF[(Yahoo Finance<br/>yfinance)] -->|daily OHLCV| MD[MarketDataService]
-    MD <-->|5 min / 1 h TTL| R[(Redis)]
-    MD <-->|upsert & fallback| PG[(PostgreSQL<br/>or SQLite)]
-    MD --> AN[AnalyticsService<br/>indicators + score]
-    MD --> AL[AlertService<br/>rule engine]
-    AN --> API[FastAPI REST API]
-    AL --> PG
-    AL --> TG[Telegram Bot]
-    SCH[AlertScheduler<br/>every 15 min] --> AL
-    API --> UI[Next.js dashboard]
+    subgraph Client
+        UI["Next.js dashboard<br/>(App Router, SWR, lightweight-charts)"]
+    end
+
+    subgraph Backend["FastAPI backend (async)"]
+        API["REST API /api/v1"]
+        AN["AnalyticsService<br/>indicators + 1-10 score"]
+        MD["MarketDataService<br/>fetch, persist, fallback"]
+        AL["AlertService<br/>rule engine"]
+        SCH["AlertScheduler<br/>every 15 min"]
+    end
+
+    YF[("Yahoo Finance<br/>yfinance")]
+    PG[("PostgreSQL<br/>SQLite fallback")]
+    R[("Redis<br/>market-hours TTL")]
+    TG["Telegram Bot"]
+
+    UI -- "HTTP / JSON" --> API
+    API --> AN
+    API --> AL
+    AN --> MD
+    AL --> MD
+    SCH --> AL
+    MD -- "daily OHLCV + fundamentals" --> YF
+    MD <-- "cache-aside" --> R
+    AN <-- "analysis cache" --> R
+    MD <-- "upsert / fallback reads" --> PG
+    AL -- "deduplicated alerts" --> PG
+    AL -- "push (optional)" --> TG
 ```
 
-The backend follows a layered, dependency-injected design:
+**Read path for a stock:** Redis hit → return. On a miss, fetch from yfinance, upsert into
+PostgreSQL, cache and return. If yfinance errors or rate-limits, serve the stored history from
+PostgreSQL. Every response carries `data_source` (`live`, `cache` or `database`), and the UI shows it.
 
-- **`api/`**: thin HTTP layer (routing, validation, response models)
-- **`services/`**: business logic. `indicators.py` is pure functions with no I/O, so it is trivially testable
-- **`repositories/`**: all SQL lives here (dialect-aware upserts for PostgreSQL and SQLite)
-- **`models/`**: SQLAlchemy 2.0 typed ORM models
-- **`core/`**: configuration, database engine with fallback, and the composition root (`container.py`) that wires everything together, so tests can swap in fakes for yfinance, Redis and Telegram
+### Backend layers
 
-## Project structure
+- **`api/`**: thin HTTP layer (routing, validation, Pydantic response models)
+- **`services/`**: business logic. `indicators.py` is pure functions with no I/O
+- **`repositories/`**: all SQL, with dialect-aware upserts for PostgreSQL and SQLite
+- **`models/`**: typed SQLAlchemy 2.0 ORM models
+- **`core/`**: settings, DB engine with fallback, and `container.py`, the composition root that
+  lets tests swap yfinance, Redis and Telegram for in-memory fakes
 
-```
-tasi-tracker/
-├── docker-compose.yml          # PostgreSQL, Redis, backend
-├── .env.example                # every setting, documented
-├── .github/workflows/ci.yml    # lint + tests + Docker build
-└── backend/
-    ├── main.py                 # FastAPI app factory + lifespan (seed, scheduler)
-    ├── requirements.txt
-    ├── Dockerfile
-    ├── core/
-    │   ├── config.py           # typed settings (Postgres/SQLite, Redis, Telegram)
-    │   ├── database.py         # async engine with automatic SQLite fallback
-    │   ├── container.py        # dependency wiring
-    │   ├── exceptions.py
-    │   └── logging.py
-    ├── models/                 # Company, PriceHistory, Alert
-    ├── repositories/           # companies, prices, alerts
-    ├── services/
-    │   ├── indicators.py       # SMA, RSI, avg volume, crossovers, 1-10 score
-    │   ├── market_data.py      # yfinance provider, DB fallback, rate-limit cool-down
-    │   ├── cache.py            # Redis cache with market-hours TTL
-    │   ├── market_hours.py     # Tadawul session calendar (Asia/Riyadh)
-    │   ├── analytics.py        # analysis, overview, chart series
-    │   ├── alerts.py           # alert rules, dedupe, notifications
-    │   └── notifier.py         # Telegram Bot API client
-    ├── schemas/                # Pydantic response models
-    ├── api/routes/             # system, companies, market, alerts
-    ├── seed/                   # 20 TASI companies + ^TASI.SR index, seed CLI
-    ├── workers/scheduler.py    # periodic alert scan
-    └── tests/                  # 61 tests
-```
+### Frontend structure
+
+- **`lib/api.ts`**: typed fetch client for every endpoint, plus `ApiError` and shared SWR cache keys
+- **`lib/stocks.ts`, `lib/format.ts`, `lib/market-hours.ts`, `lib/chart-data.ts`**: pure, unit-tested logic
+- **`hooks/useWatchlist.ts`**: optimistic watchlist toggling with rollback on failure
+- **`components/`**: `market/` (index + KPI header), `stocks/` (table, score badge and breakdown
+  dialog), `alerts/` (liquidity feed), `stock/` (chart, fundamentals, detail view), `ui/` (primitives)
+
+## Features
+
+### Dashboard (`/`)
+- **TASI index header**: value, daily point and % change, advancers/decliners, RSI, plus a live
+  **Market Open/Closed** badge computed from Tadawul hours in Asia/Riyadh time
+- **KPI cards**: Top Gainer, Top Loser and Highest Volume stock, each with its score
+- **Stocks table**: search by ticker or Arabic/English name (Arabic hamza-insensitive), filter by
+  sector or watchlist only, and sort by price, change %, volume, RSI or score. Color-coded score
+  badges open a dialog with the full scoring breakdown
+- **Watchlist stars**: `POST`/`DELETE /watchlist/{ticker}` with optimistic UI and automatic rollback
+- **Liquidity Alerts feed**: volume spikes with ratio badges and relative timestamps, an "All signals"
+  tab and an on-demand **Scan** button
+- Loading skeletons everywhere, error states with retry, and a responsive layout from mobile to wide screens
+
+### Stock detail (`/stocks/[ticker]`)
+- **Candlestick chart** (TradingView lightweight-charts) with toggleable **SMA 20** and **SMA 50**
+  overlays, a **volume** pane and a synchronised **RSI (14)** pane with 30/70 threshold lines. It has a
+  crosshair OHLC legend and 3M/6M/1Y ranges
+- **Opportunity Score card**: per-pillar progress bars and every reason behind the score
+- **Fundamentals**: market cap, P/E (TTM), forward P/E, P/B, dividend yield, EPS, 52-week high/low
+  with a range bar showing the current position
+- **Technical indicators** strip and the stock's own alert history
 
 ## The 1-10 Opportunity Score
-
-Each stock earns up to **10 points** across three pillars. Every point awarded or withheld
-comes with a reason, so the score is fully auditable.
 
 | Pillar | Max | Rules |
 | --- | --- | --- |
@@ -96,23 +117,8 @@ comes with a reason, so the score is fully auditable.
 | **RSI momentum** | 3 | 50-65 healthy bullish = 3 · 65-70 strong = 2 · 40-50 neutral = 1.5 · <30 oversold rebound = 1.5 · 30-40 weak = 1 · 70-80 overbought = 0.5 · >80 = 0 |
 | **Volume surge** | 3 | Relative volume vs. the 30-session average, read in the direction of the move: ≥2x on an up day = 3 … ≥2x on a down day = 0 |
 
-`score = clamp(round(total), 1, 10)` and maps to a rating: 9-10 *Strong Opportunity*,
-7-8 *Positive*, 5-6 *Neutral*, 3-4 *Weak*, 1-2 *Very Weak*.
-
-Example response fragment:
-
-```json
-"score": {
-  "score": 9,
-  "rating": "Strong Opportunity",
-  "breakdown": { "trend": 4.0, "momentum": 3.0, "volume": 2.5 },
-  "reasons": [
-    { "pillar": "trend", "text": "Golden Cross momentum", "impact": "positive", "points": 1.0 },
-    { "pillar": "momentum", "text": "RSI 58.2: healthy bullish zone", "impact": "positive", "points": 3.0 },
-    { "pillar": "volume", "text": "Volume 1.8x above 30D avg, buyers active", "impact": "positive", "points": 2.5 }
-  ]
-}
-```
+`score = clamp(round(total), 1, 10)` and maps to a rating: 9-10 *Strong Opportunity*, 7-8 *Positive*,
+5-6 *Neutral*, 3-4 *Weak*, 1-2 *Very Weak*.
 
 ## Alert rules
 
@@ -123,60 +129,94 @@ Example response fragment:
 | `rsi_overbought` / `rsi_oversold` | RSI crosses above 70 / below 30 |
 
 The baseline average **excludes the current bar**, so a spike never dilutes its own baseline.
-A unique constraint on `(ticker, alert_type, trade_date)` makes scans idempotent: the background
-scheduler can run every 15 minutes without duplicate alerts or duplicate Telegram messages.
+A unique constraint on `(ticker, alert_type, trade_date)` keeps scans idempotent.
 
-## Quick start
+## Getting started
 
-### Docker (recommended)
+### Option A: Docker (recommended)
+
+Requirements: Docker Desktop (or Docker Engine + Compose v2).
 
 ```bash
-cp .env.example .env
+git clone https://github.com/Hassn770/tasi-tracker.git
+cd tasi-tracker
+cp .env.example .env          # optional: every value has a sensible default
 docker compose up -d --build
 ```
 
-- API: http://localhost:8000
-- Interactive docs (Swagger): http://localhost:8000/docs
+| Service | URL |
+| --- | --- |
+| Dashboard | http://localhost:3000 |
+| API | http://localhost:8000 |
+| Swagger docs | http://localhost:8000/docs |
 
-On first start the API creates the tables, seeds the 20 companies and the TASI index, and
-starts the alert scanner. To load a full year of history right away:
+On first start the backend creates the tables, seeds the 20 companies and the TASI index, and
+starts the alert scanner, which also downloads the first year of prices. To force a full refresh:
 
 ```bash
-docker compose exec backend python -m seed.seed --with-history
+curl -X POST http://localhost:8000/api/v1/market/sync
 ```
 
-### Local, without Docker
+Useful commands:
+
+```bash
+docker compose ps                 # health status of all 4 services
+docker compose logs -f backend    # follow API logs
+docker compose down               # stop (data persists in named volumes)
+docker compose down -v            # stop and wipe PostgreSQL/Redis data
+```
+
+### Option B: Local development
+
+Requirements: Python 3.12+, Node.js 20.9+. Redis and PostgreSQL are optional.
+
+**Backend**
 
 ```bash
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-uvicorn main:app --reload
+uvicorn main:app --reload          # http://localhost:8000
 ```
 
-With `DATABASE_URL` empty the app uses `backend/tasi.db` (SQLite). If Redis isn't running,
-caching is skipped and everything else keeps working.
+With `DATABASE_URL` empty the API uses `backend/tasi.db` (SQLite). Without Redis, caching is simply
+skipped. To run only the data stores in Docker: `docker compose up -d postgres redis`, then set
+`DATABASE_URL=postgresql+asyncpg://tasi:tasi@localhost:5432/tasi` in `.env`.
+
+**Frontend**
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local          # NEXT_PUBLIC_API_URL=http://localhost:8000
+npm run dev                         # http://localhost:3000
+```
 
 ## API reference
 
 All endpoints are prefixed with `/api/v1`. Tickers accept `2222`, `2222.sr` or `2222.SR`.
+Full interactive docs live at `/docs`.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | `/health` | Database backend, Redis status, market open/closed, current cache TTL, rate-limit state |
-| GET | `/companies?watchlist=&sector=` | Tracked companies (Arabic + English names and sectors) |
+| GET | `/health` | DB backend, Redis status, market open/closed, current cache TTL, rate-limit state |
+| GET | `/market/summary` | TASI index, market status, top gainer/loser, most active, advancers/decliners |
+| GET | `/market/overview?watchlist=` | Every stock analysed and sorted by score, plus unavailable tickers |
+| GET | `/market/index` | TASI index (`^TASI.SR`) quote, indicators and score |
+| POST | `/market/sync` | Force-refresh price history for all tickers |
+| GET | `/stocks?watchlist=&sector=` | Scored stock list |
+| GET | `/stocks/{ticker}` | Quote, indicators, score + reasons, fundamentals (P/E, market cap, 52W range) |
+| GET | `/stocks/{ticker}/analysis` | Quote, indicators and score (no fundamentals) |
+| GET | `/stocks/{ticker}/history?days=180` | Chart-ready OHLCV + SMA 20/50 + RSI 14 + 30D avg volume |
+| GET | `/watchlist` | Watchlist companies |
+| POST | `/watchlist/{ticker}` | Add to watchlist (idempotent) |
+| DELETE | `/watchlist/{ticker}` | Remove from watchlist |
+| GET | `/companies?watchlist=&sector=` | Tracked companies with Arabic/English names and sectors |
 | GET | `/companies/{ticker}` | One company |
 | PATCH | `/companies/{ticker}/watchlist` | `{"is_watchlist": true}` |
-| GET | `/market/index` | TASI index (`^TASI.SR`) quote, indicators and score |
-| GET | `/market/overview?watchlist=` | Every stock analysed and sorted by score |
-| POST | `/market/sync` | Force-refresh price history for all tickers from yfinance |
-| GET | `/stocks/{ticker}/analysis` | Quote, SMA 20/50, RSI 14, 30D avg volume, score + reasons, data source |
-| GET | `/stocks/{ticker}/history?days=180` | Chart-ready OHLCV + indicator series |
 | GET | `/alerts?ticker=&alert_type=&limit=&offset=` | Alert feed, newest first |
 | POST | `/alerts/scan?refresh=` | Run the alert engine now |
-
-Every analysis includes `data_source` (`live`, `cache` or `database`) so clients can show
-whether they are looking at fresh or fallback data.
 
 ## Tracked universe
 
@@ -192,63 +232,64 @@ whether they are looking at fresh or fallback data.
 | Food & Beverages | Almarai (2280) |
 | Index | TASI (`^TASI.SR`) |
 
-The universe lives in `backend/seed/companies.py`. Add a line there and restart to track more.
+Add a line to `backend/seed/companies.py` and restart to track more companies.
 
 ## Configuration
 
 Every setting is an environment variable, documented in [`.env.example`](.env.example).
-The most useful ones:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | *(empty → SQLite)* | `postgresql+asyncpg://user:pass@host/db` |
 | `REDIS_URL` | `redis://localhost:6379/0` | Cache |
 | `CACHE_TTL_TRADING_SECONDS` / `CACHE_TTL_OFF_HOURS_SECONDS` | 300 / 3600 | Market-aware TTLs |
+| `FUNDAMENTALS_TTL_SECONDS` | 21600 | Cache for P/E, market cap and similar fields |
 | `VOLUME_SPIKE_RATIO` | 2.0 | Unusual-volume threshold |
 | `SCANNER_INTERVAL_SECONDS` | 900 | Background alert scan period |
 | `RATE_LIMIT_COOLDOWN_SECONDS` | 300 | Pause after a yfinance rate limit |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | API URL as seen by the browser (frontend build arg) |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | *(empty)* | Enable Telegram push alerts |
 
 ### Telegram alerts (optional)
 
 1. Create a bot with [@BotFather](https://t.me/BotFather) and copy the token.
 2. Send any message to your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` to find your `chat.id`.
-3. Put both values in `.env` and restart. `/api/v1/health` will show `"telegram_enabled": true`.
+3. Put both values in `.env` and run `docker compose up -d`. `/api/v1/health` will report `"telegram_enabled": true`.
 
-## Testing
+## Testing & quality
 
 ```bash
-cd backend
-pytest -q          # 61 tests
-ruff check . && ruff format --check .
+# Backend: 67 tests, fully offline (fake yfinance, fakeredis, recording notifier)
+cd backend && pytest -q && ruff check . && ruff format --check .
+
+# Frontend: 31 tests + lint + strict type-check + production build
+cd frontend && npm test && npm run lint && npm run typecheck && npm run build
 ```
 
-The suite runs fully offline: yfinance, Redis and Telegram are replaced by in-memory fakes
-(`FakeProvider`, `fakeredis`, `RecordingNotifier`) through the dependency container. It covers:
+Backend coverage includes RSI checked against a loop-based Wilder reference, SMA and 30D volume
+baselines, crossover detection, score bands and reasons, the Tadawul calendar and TTL switching,
+live → cache → database fallback, rate-limit cool-down, alert dedupe and notifications, every API
+endpoint (including 404/422/503 paths), and the PostgreSQL → SQLite fallback.
 
-- RSI checked against a loop-based Wilder reference implementation, plus edge cases (all gains, all losses, flat)
-- SMA, 30D average volume (excluding the current bar), golden/death cross detection
-- Score bands, reasons and breakdown consistency
-- Tadawul session calendar and TTL switching
-- Live → cache → database fallback, rate-limit cool-down
-- Alert rules, deduplication and notifications
-- Every API endpoint, including 404/422/503 paths
-- PostgreSQL → SQLite automatic fallback
+Frontend coverage includes search (bilingual, hamza-insensitive), sorting with nulls last,
+immutable watchlist updates, number/currency formatting, market hours, chart data transforms and
+the API client's URL building and error handling.
+
+CI (GitHub Actions) runs both suites, lint and type checks, then builds both Docker images.
 
 ## Design decisions
 
-- **Async end to end.** FastAPI, SQLAlchemy 2.0 async and `redis.asyncio`. The blocking yfinance client runs in a worker thread behind a concurrency semaphore to stay polite to Yahoo.
-- **Store everything you fetch.** Every successful download is upserted into `price_history`, so the platform keeps working during provider outages and builds its own dataset over time.
-- **Explainability over black boxes.** The score is a small set of documented rules, and each response explains itself, which matters for anything finance-related.
-- **Fail soft.** Redis down → no cache. Postgres down → SQLite. Yahoo down → database. A single bad ticker never breaks the overview; it is listed under `unavailable`.
-
-## Roadmap
-
-- Next.js (TypeScript + Tailwind) dashboard: market overview, stock detail charts, alert feed
-- Alembic migrations
-- Intraday (15-minute) data during trading hours
+- **Store everything you fetch.** Each successful download is upserted into `price_history`, so the
+  platform keeps working through provider outages and builds its own dataset over time.
+- **Explainability over black boxes.** The score is a small set of documented rules, and every
+  response explains itself, which matters for anything finance-related.
+- **Fail soft.** Redis down → no cache. Postgres down → SQLite. Yahoo down → database. One bad ticker
+  never breaks the overview; it is listed under `unavailable`.
+- **Optimistic UI.** Watchlist changes render instantly and roll back if the API call fails.
+- **Small production images.** Multi-stage builds: a Python venv copied into a slim runtime, and the
+  Next.js `standalone` output on Alpine. Both run as non-root users with health checks.
 
 ## Disclaimer
 
-For educational and portfolio purposes only. Not investment advice. Market data comes from
-Yahoo Finance via the unofficial `yfinance` library and may be delayed or incomplete.
+For educational and portfolio purposes only. Not investment advice. Market data comes from Yahoo
+Finance via the unofficial `yfinance` library and may be delayed or incomplete.

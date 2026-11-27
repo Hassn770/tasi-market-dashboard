@@ -110,3 +110,74 @@ async def test_no_data_anywhere_returns_503(client, provider):
     provider.fail.add("5110.SR")
     r = await client.get("/api/v1/stocks/5110.SR/analysis")
     assert r.status_code == 503
+
+
+async def test_stocks_list_and_sector_filter(client):
+    stocks = (await client.get("/api/v1/stocks")).json()
+    assert len(stocks) == 20
+    banks = (await client.get("/api/v1/stocks", params={"sector": "banks"})).json()
+    assert len(banks) == 5
+    assert all(s["company"]["sector_en"] == "Banks" for s in banks)
+
+
+async def test_stock_detail_includes_fundamentals(client, provider):
+    body = (await client.get("/api/v1/stocks/2222")).json()
+    f = body["fundamentals"]
+    assert f["pe_ratio"] == 16.4
+    assert f["market_cap"] == 1.5e12
+    assert f["forward_pe"] is None  # NaN sanitised
+    assert f["currency"] == "SAR"
+    frame = provider.default
+    assert f["fifty_two_week_high"] == round(frame["high"].tail(252).max(), 4)
+    assert f["fifty_two_week_low"] == round(frame["low"].tail(252).min(), 4)
+    assert f["pct_from_52w_high"] <= 0
+    assert body["score"]["reasons"]
+
+    await client.get("/api/v1/stocks/2222")
+    assert provider.calls.count("fundamentals:2222.SR") == 1  # cached
+
+
+async def test_stock_detail_survives_fundamentals_failure(client, provider):
+    provider.frames["1180.SR"] = uptrend()
+    await client.get("/api/v1/stocks/1180.SR/analysis")  # cache history first
+    provider.fail.add("1180.SR")
+    body = (await client.get("/api/v1/stocks/1180.SR")).json()
+    assert body["fundamentals"]["pe_ratio"] is None
+    assert body["fundamentals"]["fifty_two_week_high"] is not None
+
+
+async def test_watchlist_add_remove_reflected_in_overview(client):
+    await client.get("/api/v1/market/overview")  # warm cache
+    r = await client.post("/api/v1/watchlist/2280")
+    assert r.json()["is_watchlist"] is True
+    overview = (await client.get("/api/v1/market/overview")).json()
+    almarai = next(i for i in overview["items"] if i["company"]["ticker"] == "2280.SR")
+    assert almarai["company"]["is_watchlist"] is True
+
+    watch = {c["ticker"] for c in (await client.get("/api/v1/watchlist")).json()}
+    assert "2280.SR" in watch
+
+    await client.delete("/api/v1/watchlist/2280.SR")
+    watch = {c["ticker"] for c in (await client.get("/api/v1/watchlist")).json()}
+    assert "2280.SR" not in watch
+    assert (await client.post("/api/v1/watchlist/0000")).status_code == 404
+
+
+async def test_market_summary(client, provider):
+    provider.frames["7020.SR"] = with_volume_spike(uptrend(), 5.0, 6.0)
+    provider.frames["2380.SR"] = with_volume_spike(uptrend(), 1.0, -7.0)
+    body = (await client.get("/api/v1/market/summary")).json()
+    assert body["index"]["company"]["ticker"] == "^TASI.SR"
+    assert body["top_gainer"]["company"]["ticker"] == "7020.SR"
+    assert body["top_loser"]["company"]["ticker"] == "2380.SR"
+    assert body["most_active"]["company"]["ticker"] == "7020.SR"
+    assert body["tracked"] == 20
+    assert sum(body["rating_distribution"].values()) == 20
+    assert isinstance(body["market_open"], bool)
+
+
+async def test_market_summary_without_index(client, provider):
+    provider.fail.add("^TASI.SR")
+    body = (await client.get("/api/v1/market/summary")).json()
+    assert body["index"] is None
+    assert body["tracked"] == 20

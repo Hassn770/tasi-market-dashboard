@@ -12,7 +12,8 @@ from models import Company
 from repositories.companies import CompanyRepository, normalize_ticker
 from services.cache import Cache
 from services.indicators import compute_score, enrich, snapshot_from
-from services.market_data import MarketDataService, quote_from_frame
+from services.market_data import MarketDataService, fifty_two_week_range, quote_from_frame
+from services.market_hours import is_market_open, now_riyadh
 
 logger = logging.getLogger(__name__)
 
@@ -176,6 +177,65 @@ class AnalyticsService:
         if index is None:
             raise MarketDataUnavailableError(normalize_ticker("^TASI.SR"), "index not seeded")
         return await self.analyze(index.ticker)
+
+    async def stock_detail(self, ticker: str) -> dict[str, Any]:
+        """Analysis plus fundamentals (P/E, market cap, 52-week range) for the detail page."""
+        analysis, fundamentals = await asyncio.gather(
+            self.analyze(ticker), self._market_data.get_fundamentals(normalize_ticker(ticker))
+        )
+        history = await self._market_data.get_history(analysis["company"]["ticker"])
+        high_52w, low_52w = fifty_two_week_range(history.frame)
+        price = analysis["quote"]["price"]
+        return {
+            **analysis,
+            "fundamentals": {
+                **fundamentals,
+                "fifty_two_week_high": high_52w,
+                "fifty_two_week_low": low_52w,
+                "pct_from_52w_high": _round((price / high_52w - 1) * 100, 2) if high_52w else None,
+            },
+        }
+
+    async def market_summary(self) -> dict[str, Any]:
+        """Header data: TASI index, market status, movers and rating distribution."""
+        overview = await self.overview()
+        try:
+            index: dict[str, Any] | None = await self.index_summary()
+        except (MarketDataUnavailableError, InsufficientHistoryError) as exc:
+            logger.warning("Index unavailable for summary: %s", exc)
+            index = None
+
+        items = overview["items"]
+        with_change = [i for i in items if i["quote"]["change_pct"] is not None]
+
+        def _mover(item: dict[str, Any] | None) -> dict[str, Any] | None:
+            if item is None:
+                return None
+            return {
+                "company": item["company"],
+                "quote": item["quote"],
+                "score": item["score"]["score"],
+            }
+
+        gainer = max(with_change, key=lambda i: i["quote"]["change_pct"], default=None)
+        loser = min(with_change, key=lambda i: i["quote"]["change_pct"], default=None)
+        active = max(items, key=lambda i: i["quote"]["volume"], default=None)
+        ratings: dict[str, int] = {}
+        for item in items:
+            ratings[item["score"]["rating"]] = ratings.get(item["score"]["rating"], 0) + 1
+
+        return {
+            "index": index,
+            "market_open": is_market_open(),
+            "server_time": now_riyadh().isoformat(),
+            "top_gainer": _mover(gainer),
+            "top_loser": _mover(loser),
+            "most_active": _mover(active),
+            "advancers": sum(1 for i in with_change if i["quote"]["change_pct"] > 0),
+            "decliners": sum(1 for i in with_change if i["quote"]["change_pct"] < 0),
+            "rating_distribution": ratings,
+            "tracked": overview["count"],
+        }
 
     async def invalidate(self, ticker: str | None = None) -> None:
         if ticker:

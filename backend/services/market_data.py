@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
-from typing import Protocol
+from typing import Any, Protocol
 
 import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -61,6 +61,25 @@ class PriceProvider(Protocol):
         """Return a daily OHLCV frame (lower-case columns, DatetimeIndex) or raise."""
         ...
 
+    async def fetch_fundamentals(self, ticker: str) -> dict[str, Any]:
+        """Return valuation fields (see `FUNDAMENTAL_FIELDS`) or raise."""
+        ...
+
+
+# Normalised fundamentals key -> yfinance `Ticker.info` key.
+FUNDAMENTAL_FIELDS: dict[str, str] = {
+    "market_cap": "marketCap",
+    "pe_ratio": "trailingPE",
+    "forward_pe": "forwardPE",
+    "price_to_book": "priceToBook",
+    "dividend_yield": "dividendYield",
+    "eps": "trailingEps",
+    "beta": "beta",
+    "currency": "currency",
+}
+
+TRADING_DAYS_PER_YEAR = 252
+
 
 def normalize_ohlcv(raw: pd.DataFrame) -> pd.DataFrame:
     """Normalise a provider frame to lower-case OHLCV columns on a tz-naive date index."""
@@ -101,6 +120,38 @@ class YFinanceProvider:
         except YFRateLimitError as exc:
             raise ProviderRateLimitedError(str(exc)) from exc
         return normalize_ohlcv(raw)
+
+    async def fetch_fundamentals(self, ticker: str) -> dict[str, Any]:
+        return await asyncio.to_thread(self._fundamentals_sync, ticker)
+
+    @staticmethod
+    def _fundamentals_sync(ticker: str) -> dict[str, Any]:
+        import yfinance as yf
+        from yfinance.exceptions import YFRateLimitError
+
+        try:
+            info = yf.Ticker(ticker).info or {}
+        except YFRateLimitError as exc:
+            raise ProviderRateLimitedError(str(exc)) from exc
+        return {key: info.get(source) for key, source in FUNDAMENTAL_FIELDS.items()}
+
+
+def _clean_number(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return None if number != number or number in (float("inf"), float("-inf")) else number
+
+
+def fifty_two_week_range(frame: pd.DataFrame) -> tuple[float | None, float | None]:
+    """52-week high/low from stored daily bars (independent of the fundamentals provider)."""
+    if frame.empty:
+        return None, None
+    window = frame.tail(TRADING_DAYS_PER_YEAR)
+    return round(float(window["high"].max()), 4), round(float(window["low"].min()), 4)
 
 
 class MarketDataService:
@@ -181,6 +232,33 @@ class MarketDataService:
     async def _load_stored(self, ticker: str) -> pd.DataFrame:
         async with self._session_factory() as session:
             return await PriceRepository(session).load_frame(ticker)
+
+    async def get_fundamentals(self, ticker: str) -> dict[str, Any]:
+        """Valuation metrics from the provider (cached 6 h); every field may be null."""
+        key = f"fundamentals:{ticker}"
+        cached = await self._cache.get_json(key)
+        if cached is not None:
+            return cached
+
+        empty: dict[str, Any] = dict.fromkeys(FUNDAMENTAL_FIELDS)
+        if self.rate_limited:
+            return empty
+        try:
+            raw = await self._provider.fetch_fundamentals(ticker)
+        except ProviderRateLimitedError:
+            self._cooldown_until = time.monotonic() + self._settings.rate_limit_cooldown_seconds
+            return empty
+        except Exception as exc:
+            logger.warning("Fundamentals fetch failed for %s: %s", ticker, exc)
+            return empty
+
+        result: dict[str, Any] = {}
+        for field in FUNDAMENTAL_FIELDS:
+            value = raw.get(field)
+            result[field] = value if field == "currency" else _clean_number(value)
+        if any(v is not None for v in result.values()):
+            await self._cache.set_json(key, result, ttl=self._settings.fundamentals_ttl_seconds)
+        return result
 
     async def get_quote(self, ticker: str) -> tuple[Quote, DataSource]:
         result = await self.get_history(ticker)

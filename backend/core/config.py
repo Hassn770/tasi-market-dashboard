@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     history_period: str = "1y"
     fetch_concurrency: int = 4
     rate_limit_cooldown_seconds: int = 300
+    fundamentals_ttl_seconds: int = 21600
 
     # --- Analytics & alerts -----------------------------------------------
     sma_short_window: int = 20

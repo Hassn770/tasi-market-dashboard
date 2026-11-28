@@ -1,0 +1,66 @@
+/// TASI index quote from the FastAPI backend (GET /api/v1/market/index).
+table tasi_index
+	lineageTag: 3ef10e49-90b7-4c32-80fe-abce452aabb9
+
+	measure 'TASI Value' = MAX(tasi_index[price])
+		formatString: #,0.00
+		lineageTag: f474993b-a176-4f8c-b944-d00387ca8394
+
+	measure 'TASI Change %' = DIVIDE(MAX(tasi_index[change_pct]), 100)
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 85b37014-f2c0-4266-aec1-a9dade4fb3d6
+
+	column price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: baee211f-7def-4c2c-8c63-f66a144deeab
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+	column previous_close
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 265ed56d-8859-435b-a475-d573b38faf1b
+		summarizeBy: sum
+		sourceColumn: previous_close
+
+		annotation SummarizationSetBy = Automatic
+
+	column change_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 9badb410-dcb5-467a-9687-1b4d0ee5b105
+		summarizeBy: sum
+		sourceColumn: change_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column as_of
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 56f8e610-34f7-466b-92ef-cbc737bb60d5
+		summarizeBy: none
+		sourceColumn: as_of
+
+		variation Variation
+			isDefault
+			relationship: 328c3146-b584-4a86-b590-45b816c1403a
+			defaultHierarchy: LocalDateTable_dcfa4c32-6934-4d09-acb1-206b2e606c48.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition tasi_index = m
+		mode: import
+		source =
+				let
+				    Source = Json.Document(Web.Contents(ApiBase, [RelativePath = "api/v1/market/index"])),
+				    Quote = Source[quote],
+				    Result = #table(
+				        type table [price = nullable number, previous_close = nullable number, change_pct = nullable number, as_of = nullable date],
+				        {{Quote[price], Quote[previous_close], Quote[change_pct], Date.FromText(Quote[as_of])}}
+				    )
+				in
+				    Result
+

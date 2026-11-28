@@ -1,0 +1,64 @@
+table companies
+	lineageTag: b262164b-d9ab-451a-b8b9-555999508821
+
+	column ticker
+		dataType: string
+		isKey
+		lineageTag: 7a20bb91-57d3-4258-9451-76788cb80826
+		summarizeBy: none
+		sourceColumn: ticker
+
+	column name_en
+		dataType: string
+		lineageTag: 76929c36-47eb-49bd-a459-1b7f80b73b78
+		summarizeBy: none
+		sourceColumn: name_en
+
+	column name_ar
+		dataType: string
+		lineageTag: 9c127e20-7818-4f59-837f-c0ee92cac6dd
+		summarizeBy: none
+		sourceColumn: name_ar
+
+	column sector_en
+		dataType: string
+		lineageTag: 945064d2-27d6-4a5b-8118-84d495a24d05
+		summarizeBy: none
+		sourceColumn: sector_en
+
+	column sector_ar
+		dataType: string
+		lineageTag: 672d8e86-6b85-4acb-ba46-0693fb8f428f
+		summarizeBy: none
+		sourceColumn: sector_ar
+
+	column is_watchlist
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 17b387ef-0a58-4efa-86b8-696dc7623ed3
+		summarizeBy: none
+		sourceColumn: is_watchlist
+
+	column is_index
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d017f767-f811-4164-b8c5-5a29ca61f695
+		summarizeBy: none
+		sourceColumn: is_index
+
+	partition companies = m
+		mode: import
+		source =
+				let
+				    Source = Json.Document(Web.Contents(ApiBase, [RelativePath = "api/v1/companies"])),
+				    Result = Table.FromRecords(
+				        Source,
+				        type table [
+				            ticker = nullable text, name_en = nullable text, name_ar = nullable text, sector_en = nullable text,
+				            sector_ar = nullable text, is_watchlist = nullable logical, is_index = nullable logical
+				        ],
+				        MissingField.UseNull
+				    )
+				in
+				    Result
+

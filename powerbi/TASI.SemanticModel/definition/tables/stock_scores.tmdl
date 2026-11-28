@@ -1,0 +1,101 @@
+/// Live 1-10 scores from the FastAPI backend (GET /api/v1/stocks).
+table stock_scores
+	lineageTag: c728796e-6e45-4822-950c-375624f55a0f
+
+	measure 'Average Score' = AVERAGE(stock_scores[score])
+		formatString: 0.0
+		lineageTag: 272339f7-8c46-48c1-93e3-9aeb81256a19
+
+	measure Advancers = COUNTROWS(FILTER(stock_scores, stock_scores[change_pct] > 0)) + 0
+		formatString: 0
+		lineageTag: 7d1a2a6f-ff79-41d1-9df7-6996e014cf26
+
+	measure Decliners = COUNTROWS(FILTER(stock_scores, stock_scores[change_pct] < 0)) + 0
+		formatString: 0
+		lineageTag: 7836e2b5-54cf-4107-88ad-83a50e7e3653
+
+	measure 'Advancers / Decliners' = FORMAT([Advancers], "0") & " / " & FORMAT([Decliners], "0")
+		lineageTag: c314b73e-93be-4fa0-ab56-a0de7d047ac9
+
+	column ticker
+		dataType: string
+		lineageTag: 7ac5adbf-b052-46d0-9c80-fbb8da86de6c
+		summarizeBy: none
+		sourceColumn: ticker
+
+	column name_en
+		dataType: string
+		lineageTag: f0654eec-dcb5-4215-a059-a829948b9d96
+		summarizeBy: none
+		sourceColumn: name_en
+
+	column sector_en
+		dataType: string
+		lineageTag: 1b7908f5-ea7b-4bb3-a1c2-689a55df0e8f
+		summarizeBy: none
+		sourceColumn: sector_en
+
+	column price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 74241d0c-d97f-47bc-9a7f-aed49247d1cb
+		summarizeBy: none
+		sourceColumn: price
+
+	column change_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 6a72f888-588a-4065-a4ca-b719087d5a16
+		summarizeBy: none
+		sourceColumn: change_pct
+
+	column rsi_14
+		dataType: double
+		formatString: 0.0
+		lineageTag: b58b13b0-e67b-411e-a6d8-727d1eb65a3f
+		summarizeBy: none
+		sourceColumn: rsi_14
+
+	column score
+		dataType: int64
+		formatString: 0
+		lineageTag: 66b1fafe-b5a3-4cfb-a543-1de675a387f7
+		summarizeBy: none
+		sourceColumn: score
+
+	column rating
+		dataType: string
+		lineageTag: 0b2eae4f-9f8c-4b27-a176-216a41c67729
+		summarizeBy: none
+		sourceColumn: rating
+
+	partition stock_scores = m
+		mode: import
+		source =
+				let
+				    Source = Json.Document(Web.Contents(ApiBase, [RelativePath = "api/v1/stocks"])),
+				    Rows = List.Transform(
+				        Source,
+				        each [
+				            ticker = [company][ticker],
+				            name_en = [company][name_en],
+				            sector_en = [company][sector_en],
+				            price = [quote][price],
+				            change_pct = [quote][change_pct],
+				            rsi_14 = [indicators][rsi_14],
+				            score = [score][score],
+				            rating = [score][rating]
+				        ]
+				    ),
+				    Result = Table.FromRecords(
+				        Rows,
+				        type table [
+				            ticker = nullable text, name_en = nullable text, sector_en = nullable text, price = nullable number,
+				            change_pct = nullable number, rsi_14 = nullable number,
+				            score = nullable Int64.Type, rating = nullable text
+				        ],
+				        MissingField.UseNull
+				    )
+				in
+				    Result
+

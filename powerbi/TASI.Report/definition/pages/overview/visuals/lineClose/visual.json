@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "lineClose",
+  "position": {
+    "x": 16,
+    "y": 264,
+    "z": 7000,
+    "height": 236,
+    "width": 760,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "price_history"
+                    }
+                  },
+                  "Property": "date"
+                }
+              },
+              "queryRef": "price_history.date",
+              "nativeQueryRef": "date",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "price_history"
+                    }
+                  },
+                  "Property": "Close Price"
+                }
+              },
+              "queryRef": "price_history.Close Price",
+              "nativeQueryRef": "Close Price"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "price_history"
+                    }
+                  },
+                  "Property": "SMA 20"
+                }
+              },
+              "queryRef": "price_history.SMA 20",
+              "nativeQueryRef": "SMA 20"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "price_history"
+                    }
+                  },
+                  "Property": "SMA 50"
+                }
+              },
+              "queryRef": "price_history.SMA 50",
+              "nativeQueryRef": "SMA 50"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Close Price vs SMA 20 / SMA 50'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

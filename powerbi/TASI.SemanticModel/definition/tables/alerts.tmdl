@@ -1,0 +1,84 @@
+/// Unusual volume alerts (GET /api/v1/alerts, newest first).
+table alerts
+	lineageTag: be1036f9-91fe-422c-9c67-af0e905d2967
+
+	measure 'Alert Count' = COUNTROWS(alerts) + 0
+		formatString: 0
+		lineageTag: 8f08f24e-2d06-44bd-bc98-59c97871b41b
+
+	column id
+		dataType: int64
+		isHidden
+		lineageTag: 4354f860-476a-4f50-8ab6-1cdcee7f5c29
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ticker
+		dataType: string
+		lineageTag: c3349cae-b487-4740-a66f-c273e6f1fbe3
+		summarizeBy: none
+		sourceColumn: ticker
+
+	column alert_type
+		dataType: string
+		lineageTag: 8c3db61a-9518-4242-8fdf-21e43197c3f9
+		summarizeBy: none
+		sourceColumn: alert_type
+
+	column message
+		dataType: string
+		lineageTag: 04792646-a4a0-4ffa-8768-8949e2dd5cd8
+		summarizeBy: none
+		sourceColumn: message
+
+	column volume_ratio
+		dataType: double
+		formatString: 0.00"x"
+		lineageTag: b605c45b-eccd-4a13-b153-fe43e0548bc9
+		summarizeBy: sum
+		sourceColumn: volume_ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7d15471b-7112-4744-b763-c77874492a2b
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+	column trade_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 69202c23-70d4-4065-86ab-5048aa0d697d
+		summarizeBy: none
+		sourceColumn: trade_date
+
+		variation Variation
+			isDefault
+			relationship: 8b08ef06-40ae-4272-a1b7-9fefb02489ea
+			defaultHierarchy: LocalDateTable_a3f2456b-3616-4269-804f-e9ddf5d7e4cd.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition alerts = m
+		mode: import
+		source =
+				let
+				    Source = Json.Document(Web.Contents(ApiBase, [RelativePath = "api/v1/alerts", Query = [limit = "200"]])),
+				    Result = Table.FromRecords(
+				        Source,
+				        type table [
+				            id = nullable Int64.Type, ticker = nullable text, alert_type = nullable text, message = nullable text,
+				            volume_ratio = nullable number, price = nullable number, trade_date = nullable text
+				        ],
+				        MissingField.UseNull
+				    ),
+				    Typed = Table.TransformColumns(Result, {{"trade_date", each if _ = null then null else Date.FromText(Text.Start(_, 10)), type nullable date}})
+				in
+				    Typed
+

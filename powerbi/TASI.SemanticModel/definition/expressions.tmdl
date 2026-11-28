@@ -1,0 +1,6 @@
+/// FastAPI backend base URL. Every table loads from this API (Anonymous web access, no database password).
+expression ApiBase = "http://localhost:8000" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ceccd8c1-ef1d-4dae-b619-665b0060279f
+
+	annotation PBI_ResultType = Text
+

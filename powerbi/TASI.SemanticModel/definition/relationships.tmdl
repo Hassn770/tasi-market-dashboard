@@ -9,3 +9,4 @@ relationship alerts_to_companies
 relationship stock_scores_to_companies
 	fromColumn: stock_scores.ticker
 	toColumn: companies.ticker
+

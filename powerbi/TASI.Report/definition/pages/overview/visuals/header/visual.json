@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.8.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "header",
   "position": {
-    "x": 16,
-    "y": 8,
+    "x": 20,
+    "y": 6,
     "z": 99000,
-    "width": 1248,
-    "height": 48,
+    "height": 80,
+    "width": 660,
     "tabOrder": 99000
   },
   "visual": {
@@ -19,12 +19,24 @@
               {
                 "textRuns": [
                   {
+                    "value": "TASI Market Dashboard",
                     "textStyle": {
-                      "color": "#F9FAFB",
-                      "fontWeight": "bold",
-                      "fontSize": "20pt"
-                    },
-                    "value": "TASI Market Analytics"
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "20pt",
+                      "color": "#0B0D17"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Saudi Exchange · live data from the TASI API",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "10pt",
+                      "color": "#6B7280"
+                    }
                   }
                 ]
               }

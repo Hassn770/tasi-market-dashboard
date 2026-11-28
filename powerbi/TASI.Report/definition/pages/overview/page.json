@@ -18,7 +18,22 @@
     },
     {
       "source": "slicerCompany",
+      "target": "kpiAlerts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicerCompany",
       "target": "barScore",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicerCompany",
+      "target": "tableStocks",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicerCompany",
+      "target": "tableAlerts",
       "type": "NoFilter"
     }
   ]

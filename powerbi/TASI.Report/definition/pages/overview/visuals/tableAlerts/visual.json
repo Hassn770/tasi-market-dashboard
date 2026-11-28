@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.8.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "tableAlerts",
   "position": {
-    "x": 16,
-    "y": 516,
+    "x": 568,
+    "y": 520,
     "z": 9000,
-    "width": 760,
-    "height": 188,
+    "height": 184,
+    "width": 256,
     "tabOrder": 9000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "nativeQueryRef": "trade_date",
-              "queryRef": "alerts.trade_date"
+              "queryRef": "alerts.trade_date",
+              "displayName": "Date"
             },
             {
               "field": {
@@ -41,21 +42,8 @@
                 }
               },
               "nativeQueryRef": "ticker",
-              "queryRef": "alerts.ticker"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "alerts"
-                    }
-                  },
-                  "Property": "alert_type"
-                }
-              },
-              "nativeQueryRef": "alert_type",
-              "queryRef": "alerts.alert_type"
+              "queryRef": "alerts.ticker",
+              "displayName": "Ticker"
             },
             {
               "field": {
@@ -69,35 +57,8 @@
                 }
               },
               "nativeQueryRef": "volume_ratio",
-              "queryRef": "alerts.volume_ratio"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "alerts"
-                    }
-                  },
-                  "Property": "price"
-                }
-              },
-              "nativeQueryRef": "price",
-              "queryRef": "alerts.price"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "alerts"
-                    }
-                  },
-                  "Property": "message"
-                }
-              },
-              "nativeQueryRef": "message",
-              "queryRef": "alerts.message"
+              "queryRef": "alerts.volume_ratio",
+              "displayName": "Vol ×"
             }
           ]
         }
@@ -108,17 +69,104 @@
       "title": [
         {
           "properties": {
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Unusual Volume Alerts'"
-                }
-              }
-            },
             "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Volume Alerts'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B0D17'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

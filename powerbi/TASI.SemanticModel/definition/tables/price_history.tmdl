@@ -30,7 +30,6 @@ table price_history
 		summarizeBy: none
 		sourceColumn: date
 
-
 		annotation UnderlyingDateTimeDataType = Date
 
 	column open

@@ -10,6 +10,9 @@ table tasi_index
 		formatString: +0.00%;-0.00%;0.00%
 		lineageTag: 85b37014-f2c0-4266-aec1-a9dade4fb3d6
 
+	/// Green when the index is up, red when it is down (used by the TASI Change card).
+	measure 'TASI Change Color' = IF([TASI Change %] >= 0, "#2E9E5B", "#E5484D")
+
 	column price
 		dataType: double
 		formatString: #,0.00
@@ -43,7 +46,6 @@ table tasi_index
 		lineageTag: 56f8e610-34f7-466b-92ef-cbc737bb60d5
 		summarizeBy: none
 		sourceColumn: as_of
-
 
 		annotation UnderlyingDateTimeDataType = Date
 

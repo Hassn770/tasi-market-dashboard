@@ -58,7 +58,6 @@ table alerts
 		summarizeBy: none
 		sourceColumn: trade_date
 
-
 		annotation UnderlyingDateTimeDataType = Date
 
 	partition alerts = m

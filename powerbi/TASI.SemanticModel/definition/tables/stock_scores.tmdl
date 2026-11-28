@@ -17,6 +17,9 @@ table stock_scores
 	measure 'Advancers / Decliners' = FORMAT([Advancers], "0") & " / " & FORMAT([Decliners], "0")
 		lineageTag: c314b73e-93be-4fa0-ab56-a0de7d047ac9
 
+	/// Blue for strong scores (7+), grey otherwise (used by the score ranking chart).
+	measure 'Score Bar Color' = IF([Average Score] >= 7, "#0A24E9", "#CACED6")
+
 	column ticker
 		dataType: string
 		lineageTag: 7ac5adbf-b052-46d0-9c80-fbb8da86de6c

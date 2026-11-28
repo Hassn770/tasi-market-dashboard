@@ -30,10 +30,6 @@ table price_history
 		summarizeBy: none
 		sourceColumn: date
 
-		variation Variation
-			isDefault
-			relationship: c8b0cfa3-8e98-4ac9-b9dc-53596b593d9b
-			defaultHierarchy: LocalDateTable_add96372-1501-4e21-a8d8-73f1e20fe212.'Date Hierarchy'
 
 		annotation UnderlyingDateTimeDataType = Date
 

@@ -9,19 +9,3 @@ relationship alerts_to_companies
 relationship stock_scores_to_companies
 	fromColumn: stock_scores.ticker
 	toColumn: companies.ticker
-
-relationship c8b0cfa3-8e98-4ac9-b9dc-53596b593d9b
-	joinOnDateBehavior: datePartOnly
-	fromColumn: price_history.date
-	toColumn: LocalDateTable_add96372-1501-4e21-a8d8-73f1e20fe212.Date
-
-relationship 8b08ef06-40ae-4272-a1b7-9fefb02489ea
-	joinOnDateBehavior: datePartOnly
-	fromColumn: alerts.trade_date
-	toColumn: LocalDateTable_a3f2456b-3616-4269-804f-e9ddf5d7e4cd.Date
-
-relationship 328c3146-b584-4a86-b590-45b816c1403a
-	joinOnDateBehavior: datePartOnly
-	fromColumn: tasi_index.as_of
-	toColumn: LocalDateTable_dcfa4c32-6934-4d09-acb1-206b2e606c48.Date
-

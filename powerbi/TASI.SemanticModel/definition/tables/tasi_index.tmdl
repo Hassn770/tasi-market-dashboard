@@ -44,10 +44,6 @@ table tasi_index
 		summarizeBy: none
 		sourceColumn: as_of
 
-		variation Variation
-			isDefault
-			relationship: 328c3146-b584-4a86-b590-45b816c1403a
-			defaultHierarchy: LocalDateTable_dcfa4c32-6934-4d09-acb1-206b2e606c48.'Date Hierarchy'
 
 		annotation UnderlyingDateTimeDataType = Date
 

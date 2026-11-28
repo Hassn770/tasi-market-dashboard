@@ -4,5 +4,22 @@
   "displayName": "TASI Overview",
   "displayOption": "FitToPage",
   "height": 720,
-  "width": 1280
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "slicerCompany",
+      "target": "kpiAdvDec",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicerCompany",
+      "target": "kpiScore",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicerCompany",
+      "target": "barScore",
+      "type": "NoFilter"
+    }
+  ]
 }

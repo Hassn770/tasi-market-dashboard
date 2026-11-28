@@ -8,7 +8,7 @@ model Model
 
 annotation PBI_QueryOrder = ["ApiBase","companies","price_history","alerts","stock_scores","tasi_index"]
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -17,8 +17,4 @@ ref table price_history
 ref table alerts
 ref table stock_scores
 ref table tasi_index
-ref table DateTableTemplate_60d30cc4-75c3-4cc9-beaf-ead35deda439
-ref table LocalDateTable_add96372-1501-4e21-a8d8-73f1e20fe212
-ref table LocalDateTable_a3f2456b-3616-4269-804f-e9ddf5d7e4cd
-ref table LocalDateTable_dcfa4c32-6934-4d09-acb1-206b2e606c48
 

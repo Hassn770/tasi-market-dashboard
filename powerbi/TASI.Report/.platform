@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "TASI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "73710134-d3d7-4d3a-952e-52437f01f53d"
+  }
+}

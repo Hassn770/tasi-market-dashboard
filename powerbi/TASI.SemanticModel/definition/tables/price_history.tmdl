@@ -1,0 +1,142 @@
+/// Daily OHLCV plus backend-computed SMA 20/50 and RSI 14 (GET /api/v1/stocks/{ticker}/history).
+table price_history
+	lineageTag: d60a160f-f9f0-4885-99e3-6f421430eb6e
+
+	/// Average close in the current filter context (pick one company for a true price line).
+	measure 'Close Price' = AVERAGE(price_history[close])
+		formatString: #,0.00
+		lineageTag: 99effb7a-0ae8-41ce-a93b-e47e9ab591cc
+
+	/// 20-session simple moving average, computed by the backend.
+	measure 'SMA 20' = AVERAGE(price_history[sma_20])
+		formatString: #,0.00
+		lineageTag: db516774-6b3f-4607-9243-ddbfef05655e
+
+	/// 50-session simple moving average, computed by the backend.
+	measure 'SMA 50' = AVERAGE(price_history[sma_50])
+		formatString: #,0.00
+		lineageTag: c654ec41-eab2-4025-b128-f14974e27485
+
+	column ticker
+		dataType: string
+		lineageTag: 6cbcd2fe-53cb-44af-a525-7b990b56d5aa
+		summarizeBy: none
+		sourceColumn: ticker
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 3bff49d5-f894-44a3-8831-d31a0d34a6de
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: c8b0cfa3-8e98-4ac9-b9dc-53596b593d9b
+			defaultHierarchy: LocalDateTable_add96372-1501-4e21-a8d8-73f1e20fe212.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column open
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0c6836d9-a791-4666-854b-e2292d4029e8
+		summarizeBy: sum
+		sourceColumn: open
+
+		annotation SummarizationSetBy = Automatic
+
+	column high
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 09a1e5f6-a00d-4fed-aa6e-93cccd556849
+		summarizeBy: sum
+		sourceColumn: high
+
+		annotation SummarizationSetBy = Automatic
+
+	column low
+		dataType: double
+		formatString: #,0.00
+		lineageTag: aff24e13-4704-4ed1-b02c-2505cd0360de
+		summarizeBy: sum
+		sourceColumn: low
+
+		annotation SummarizationSetBy = Automatic
+
+	column close
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6095473e-a8c5-4264-8c53-f416eda038ea
+		summarizeBy: sum
+		sourceColumn: close
+
+		annotation SummarizationSetBy = Automatic
+
+	column volume
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9b99eedc-c6cc-468e-a11c-6e21ad31a783
+		summarizeBy: sum
+		sourceColumn: volume
+
+	column sma_20
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b69708c2-26c8-43c5-8bb7-d78fc80880a9
+		summarizeBy: sum
+		sourceColumn: sma_20
+
+		annotation SummarizationSetBy = Automatic
+
+	column sma_50
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 50bcb1f0-1b08-4d2d-9b12-407755aaa6e0
+		summarizeBy: sum
+		sourceColumn: sma_50
+
+		annotation SummarizationSetBy = Automatic
+
+	column rsi_14
+		dataType: double
+		formatString: 0.0
+		lineageTag: aa9ff235-2523-4223-a832-86c86050f05c
+		summarizeBy: sum
+		sourceColumn: rsi_14
+
+		annotation SummarizationSetBy = Automatic
+
+	partition price_history = m
+		mode: import
+		source =
+				let
+				    Companies = Json.Document(Web.Contents(ApiBase, [RelativePath = "api/v1/companies"])),
+				    Tickers = List.Transform(Companies, each [ticker]),
+				    PointsFor = (ticker as text) as list =>
+				        let
+				            Response = Json.Document(
+				                Web.Contents(
+				                    ApiBase,
+				                    [
+				                        RelativePath = "api/v1/stocks/" & Uri.EscapeDataString(ticker) & "/history",
+				                        Query = [days = "252"]
+				                    ]
+				                )
+				            )
+				        in
+				            List.Transform(Response[points], (p) => Record.AddField(p, "ticker", ticker)),
+				    AllPoints = List.Combine(List.Transform(Tickers, PointsFor)),
+				    Result = Table.FromRecords(
+				        AllPoints,
+				        type table [
+				            ticker = nullable text, date = nullable text, open = nullable number, high = nullable number,
+				            low = nullable number, close = nullable number, volume = nullable Int64.Type,
+				            sma_20 = nullable number, sma_50 = nullable number, rsi_14 = nullable number
+				        ],
+				        MissingField.UseNull
+				    ),
+				    Typed = Table.TransformColumns(Result, {{"date", Date.FromText, type date}})
+				in
+				    Typed
+

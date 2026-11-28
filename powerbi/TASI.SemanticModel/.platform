@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "TASI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "831a7c2d-63c3-4760-a5ff-bdda2278b3f5"
+  }
+}

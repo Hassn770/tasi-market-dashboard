@@ -58,10 +58,6 @@ table alerts
 		summarizeBy: none
 		sourceColumn: trade_date
 
-		variation Variation
-			isDefault
-			relationship: 8b08ef06-40ae-4272-a1b7-9fefb02489ea
-			defaultHierarchy: LocalDateTable_a3f2456b-3616-4269-804f-e9ddf5d7e4cd.'Date Hierarchy'
 
 		annotation UnderlyingDateTimeDataType = Date
 

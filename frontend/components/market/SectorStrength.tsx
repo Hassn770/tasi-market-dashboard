@@ -34,7 +34,7 @@ export function SectorStrength() {
           </span>
         </span>
       }
-      subtitle="Average move of tracked stocks today"
+      subtitle="Average move of each sector's stocks today"
     >
       <ul className="space-y-2.5 p-5">
         {rows.map((r) => {

@@ -68,6 +68,42 @@ class PriceRepository:
         )
         return frame
 
+    async def counts_by_ticker(self) -> dict[str, int]:
+        """Stored bar count per ticker, in one query."""
+        stmt = select(PriceHistory.ticker, func.count()).group_by(PriceHistory.ticker)
+        return {ticker: int(count) for ticker, count in (await self._session.execute(stmt)).all()}
+
+    async def load_frames(
+        self, tickers: list[str], since: date | None = None
+    ) -> dict[str, pd.DataFrame]:
+        """Load many tickers' bars in one query (used to build the overview in one pass)."""
+        if not tickers:
+            return {}
+        stmt = select(
+            PriceHistory.ticker,
+            PriceHistory.date,
+            PriceHistory.open,
+            PriceHistory.high,
+            PriceHistory.low,
+            PriceHistory.close,
+            PriceHistory.volume,
+        ).where(PriceHistory.ticker.in_(tickers))
+        if since is not None:
+            stmt = stmt.where(PriceHistory.date >= since)
+        rows = (await self._session.execute(stmt)).all()
+        if not rows:
+            return {}
+        table = pd.DataFrame(rows, columns=["ticker", "date", *OHLCV_COLUMNS])
+        table["date"] = pd.to_datetime(table["date"])
+        out: dict[str, pd.DataFrame] = {}
+        for ticker, part in table.groupby("ticker", sort=False):
+            frame = part.drop(columns="ticker").set_index("date").sort_index()
+            frame.index.name = "date"
+            out[str(ticker)] = frame.astype(
+                {"open": float, "high": float, "low": float, "close": float, "volume": "int64"}
+            )
+        return out
+
     async def latest_date(self, ticker: str) -> date | None:
         stmt = select(func.max(PriceHistory.date)).where(PriceHistory.ticker == ticker)
         return await self._session.scalar(stmt)

@@ -1,7 +1,7 @@
 # TASI Tracker: Saudi Stock Market Analytics & Alert Dashboard
 
 A full-stack analytics platform for the Saudi Exchange (Tadawul All Share Index, **TASI**).
-It pulls daily market data for 20 major TASI companies, computes technical indicators, ranks every
+It pulls daily market data for every company on the Tadawul Main Market (254 stocks), computes technical indicators, ranks every
 stock with a transparent **1-10 Opportunity Score**, and raises **unusual-volume, crossover and RSI
 alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financial-terminal dashboard.
 
@@ -14,7 +14,7 @@ alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financi
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-118%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-126%20passing-brightgreen)
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -35,7 +35,7 @@ alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financi
 | **Alert engine** | Volume spikes (≥ 2x the 30D average), Golden/Death Cross, RSI overbought/oversold. Idempotent per ticker, type and session, with optional Telegram push |
 | **"Najd Night" dashboard** | Next.js App Router + TypeScript + Tailwind with its own visual identity (sand-gold accent, Najdi star pattern, colour-blind-checked teal/coral for gains and losses): scrolling quote tape, index hero with an interactive 12-month area chart, market-pulse gauge and breadth bar, a sector-grouped market heat map built on a hand-written squarified treemap, top setups with score reasons, sector strength bars, sortable/filterable stocks table with RSI meters, optimistic watchlist, alerts feed, candlestick chart with SMA overlays, volume and a synchronised RSI pane |
 | **Zero-setup local mode** | PostgreSQL unreachable or not configured → automatic SQLite fallback |
-| **Quality** | 82 pytest + 36 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
+| **Quality** | 90 pytest + 36 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
 
 ## System architecture
 
@@ -50,7 +50,7 @@ flowchart LR
         AN["AnalyticsService<br/>indicators + 1-10 score"]
         MD["MarketDataService<br/>fetch, persist, fallback"]
         AL["AlertService<br/>rule engine"]
-        SCH["AlertScheduler<br/>every 15 min"]
+        SCH["MarketRefresher<br/>batch sync + alerts, every 15 min"]
     end
 
     YF[("Yahoo Finance<br/>yfinance")]
@@ -157,8 +157,9 @@ docker compose up -d --build
 | API | http://localhost:8000 |
 | Swagger docs | http://localhost:8000/docs |
 
-On first start the backend creates the tables, seeds the 20 companies and the TASI index, and
-starts the alert scanner, which also downloads the first year of prices. To force a full refresh:
+On first start the backend creates the tables, seeds the 254 companies and the TASI index, and
+starts the market refresher, which downloads the first year of prices in batches of 40 tickers per
+Yahoo request (seven requests for the whole market). To force a full refresh:
 
 ```bash
 curl -X POST http://localhost:8000/api/v1/market/sync
@@ -232,19 +233,47 @@ Full interactive docs live at `/docs`.
 
 ## Tracked universe
 
+Every company listed on the Tadawul **Main Market**, plus the TASI index (`^TASI.SR`). Nomu (the
+parallel market), REITs and ETFs are excluded. The list lives in
+[`backend/seed/universe.json`](backend/seed/universe.json) with English and Arabic trading names
+and the Tadawul sector classification, compiled from public company listings, so adding a new listing is a one-line JSON change.
+
 | Sector | Companies |
 | --- | --- |
-| Energy | Saudi Aramco (2222), Petro Rabigh (2380) |
-| Banks | Al Rajhi (1120), SNB (1180), Riyad Bank (1010), SAB (1060), Alinma (1150) |
-| Telecommunication | stc (7010), Mobily (7020), Zain KSA (7030) |
-| Materials | SABIC (2010), Ma'aden (1211), SABIC Agri-Nutrients (2020) |
-| Health Care | Dr. Sulaiman Al Habib (4013), Mouwasat (4002) |
-| Retail | Jarir (4190), eXtra (4003) |
-| Utilities | ACWA Power (2082), Saudi Electricity (5110) |
-| Food & Beverages | Almarai (2280) |
-| Index | TASI (`^TASI.SR`) |
+| Materials | 49 |
+| Insurance | 25 |
+| Food & Beverages | 22 |
+| Consumer Services | 19 |
+| Capital Goods | 18 |
+| Real Estate | 16 |
+| Health Care | 12 |
+| Discretionary Retail | 12 |
+| Banks | 10 |
+| Financial Services | 10 |
+| Transportation | 9 |
+| Staples Retail | 8 |
+| Software & Services | 8 |
+| Commercial Services | 7 |
+| Energy | 6 |
+| Utilities | 6 |
+| Consumer Durables | 5 |
+| Media | 4 |
+| Telecom | 4 |
+| Pharma | 3 |
+| Household Products | 1 |
+| **Total** | **254** |
 
-Add a line to `backend/seed/companies.py` and restart to track more companies.
+### How the data stays fresh without hammering Yahoo
+
+- **Batch sync.** `MarketRefresher` downloads 40 tickers per Yahoo request with a short pause
+  between requests. Tickers that already hold a year of history only fetch the last month.
+- **Schedule.** Every 30 minutes while Tadawul is open (yfinance still makes one HTTP call per
+  ticker inside a batch, so about 255 calls per sync), and once after each close (with a 30-minute
+  settle so the closing auction is in the bar).
+- **Reads never call Yahoo.** Page requests read Redis, then PostgreSQL. The full-market overview is
+  built from one bulk query, computed once, cached, and served gzipped (about 340 KB raw).
+- **Load test** (254 stocks, one year each, local): batch sync 6 s, cold overview 2 s, warm overview
+  under 5 ms, 164 MB peak memory.
 
 ## Configuration
 

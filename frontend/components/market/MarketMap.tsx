@@ -47,7 +47,7 @@ export function MarketMap() {
   });
   const [sizeBy, setSizeBy] = useState<SizeBy>("value");
   const [ref, width] = useWidth<HTMLDivElement>();
-  const height = width < 640 ? 520 : 600;
+  const height = width < 640 ? 560 : 760;
   const [hover, setHover] = useState<{ item: Analysis; x: number; y: number } | null>(null);
 
   const layout = useMemo(() => {

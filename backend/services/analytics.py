@@ -3,23 +3,34 @@
 import asyncio
 import logging
 from dataclasses import replace
+from datetime import timedelta
 from typing import Any
 
+import pandas as pd
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from core.config import Settings
 from core.exceptions import InsufficientHistoryError, MarketDataUnavailableError
 from models import Company
 from repositories.companies import CompanyRepository, normalize_ticker
+from repositories.prices import PriceRepository
 from services.cache import Cache
 from services.indicators import compute_score, enrich, snapshot_from
-from services.market_data import MarketDataService, Quote, fifty_two_week_range, quote_from_frame
+from services.market_data import (
+    DataSource,
+    MarketDataService,
+    Quote,
+    fifty_two_week_range,
+    quote_from_frame,
+)
 from services.market_hours import is_market_open, now_riyadh
 
 logger = logging.getLogger(__name__)
 
 MIN_SESSIONS = 1
 FULL_YEAR_SESSIONS = 200
+# Enough calendar days for the 50-session SMA and the 52-week range.
+OVERVIEW_LOOKBACK_DAYS = 400
 
 
 def with_previous_close(quote: Quote, previous_close: float | None) -> Quote:
@@ -71,6 +82,7 @@ class AnalyticsService:
         self._market_data = market_data
         self._cache = cache
         self._session_factory = session_factory
+        self._overview_lock = asyncio.Lock()
 
     def enrich(self, frame):  # type: ignore[no-untyped-def]
         s = self._settings
@@ -86,24 +98,17 @@ class AnalyticsService:
         async with self._session_factory() as session:
             return await CompanyRepository(session).get_or_raise(ticker)
 
-    async def analyze(self, ticker: str, *, use_cache: bool = True) -> dict[str, Any]:
-        """Full analysis of one ticker: quote, indicators and explained 1-10 score."""
-        company = await self._company(ticker)
-        key = f"analysis:{company.ticker}"
-        if use_cache:
-            cached = await self._cache.get_json(key)
-            if cached is not None:
-                cached["company"]["is_watchlist"] = company.is_watchlist
-                return cached
+    async def _build(
+        self, company: Company, frame: pd.DataFrame, source: DataSource
+    ) -> dict[str, Any]:
+        """Analysis payload for one company from its daily bars."""
+        if len(frame) < MIN_SESSIONS:
+            raise InsufficientHistoryError(company.ticker, MIN_SESSIONS, len(frame))
 
-        history = await self._market_data.get_history(company.ticker)
-        if len(history.frame) < MIN_SESSIONS:
-            raise InsufficientHistoryError(company.ticker, MIN_SESSIONS, len(history.frame))
-
-        enriched = self.enrich(history.frame)
+        enriched = self.enrich(frame)
         snapshot = snapshot_from(enriched)
         score = compute_score(snapshot)
-        quote = quote_from_frame(company.ticker, history.frame)
+        quote = quote_from_frame(company.ticker, frame)
         if quote.previous_close is None:
             # Yahoo serves only the latest session for some symbols (e.g. ^TASI.SR);
             # its quote endpoint still knows the previous close.
@@ -133,8 +138,22 @@ class AnalyticsService:
                 "crossover": snapshot.crossover.value if snapshot.crossover else None,
             },
             "score": score.to_dict(),
-            "data_source": history.source.value,
+            "data_source": source.value,
         }
+        return payload
+
+    async def analyze(self, ticker: str, *, use_cache: bool = True) -> dict[str, Any]:
+        """Full analysis of one ticker: quote, indicators and explained 1-10 score."""
+        company = await self._company(ticker)
+        key = f"analysis:{company.ticker}"
+        if use_cache:
+            cached = await self._cache.get_json(key)
+            if cached is not None:
+                cached["company"]["is_watchlist"] = company.is_watchlist
+                return cached
+
+        history = await self._market_data.get_history(company.ticker)
+        payload = await self._build(company, history.frame, history.source)
         await self._cache.set_json(key, payload)
         return payload
 
@@ -144,18 +163,41 @@ class AnalyticsService:
         cached = await self._cache.get_json(key)
         if cached is not None:
             return cached
+        # One computation at a time: concurrent callers wait, then read the fresh cache.
+        async with self._overview_lock:
+            cached = await self._cache.get_json(key)
+            if cached is not None:
+                return cached
+            return await self._compute_overview(key, watchlist_only=watchlist_only)
+
+    async def _compute_overview(self, key: str, *, watchlist_only: bool) -> dict[str, Any]:
 
         async with self._session_factory() as session:
             companies = await CompanyRepository(session).list(watchlist_only=watchlist_only)
+            since = (now_riyadh() - timedelta(days=OVERVIEW_LOOKBACK_DAYS)).date()
+            frames = await PriceRepository(session).load_frames(
+                [c.ticker for c in companies], since=since
+            )
 
-        async def _safe(ticker: str) -> dict[str, Any] | str:
+        results: list[dict[str, Any] | str] = []
+        for company in companies:
+            frame = frames.get(company.ticker)
             try:
-                return await self.analyze(ticker)
+                if frame is None or frame.empty:
+                    # Nothing stored yet: fall back to the per-ticker path (may fetch live).
+                    item = await self.analyze(company.ticker)
+                else:
+                    item = await self._build(company, frame, DataSource.DATABASE)
+                    await self._cache.set_json(f"analysis:{company.ticker}", item)
             except (MarketDataUnavailableError, InsufficientHistoryError) as exc:
-                logger.warning("Skipping %s in overview: %s", ticker, exc)
-                return ticker
+                logger.warning("Skipping %s in overview: %s", company.ticker, exc)
+                results.append(company.ticker)
+                continue
+            results.append(item)
+            # Hand the event loop back between stocks so health checks stay responsive
+            # while a few hundred analyses are computed on a small instance.
+            await asyncio.sleep(0)
 
-        results = await asyncio.gather(*(_safe(c.ticker) for c in companies))
         items = [r for r in results if isinstance(r, dict)]
         unavailable = [r for r in results if isinstance(r, str)]
         items.sort(key=lambda a: (a["score"]["score"], a["score"]["raw_points"]), reverse=True)

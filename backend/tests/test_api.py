@@ -1,3 +1,4 @@
+from seed.companies import SECTORS
 from tests.factories import downtrend, uptrend, with_volume_spike
 
 
@@ -11,15 +12,16 @@ async def test_health(client):
     assert body["cache_ttl_seconds"] in (300, 3600)
 
 
-async def test_companies_seeded(client):
+async def test_companies_seeded(client, small_universe):
     r = await client.get("/api/v1/companies")
     tickers = {c["ticker"] for c in r.json()}
-    assert len(tickers) == 20
+    assert len(tickers) == len(small_universe) - 1
     assert {"2222.SR", "1120.SR", "7010.SR", "2010.SR"} <= tickers
     assert "^TASI.SR" not in tickers
 
     sectors = {c["sector_en"] for c in r.json()}
-    assert {"Energy", "Banks", "Telecommunication", "Materials", "Health Care", "Retail"} <= sectors
+    assert {"Energy", "Banks", "Telecom", "Materials"} <= sectors
+    assert sectors <= set(SECTORS)
 
     watch = await client.get("/api/v1/companies", params={"watchlist": True})
     assert {c["ticker"] for c in watch.json()} == {"2222.SR", "1120.SR", "7010.SR", "2010.SR"}

@@ -8,7 +8,7 @@ import asyncio
 import logging
 import math
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 from sqlalchemy.exc import IntegrityError
@@ -19,12 +19,17 @@ from core.exceptions import MarketDataUnavailableError
 from models import Alert, AlertType, Company
 from repositories.alerts import AlertRepository
 from repositories.companies import CompanyRepository
+from repositories.prices import PriceRepository
 from services.analytics import AnalyticsService
 from services.indicators import CrossType, detect_crossover
 from services.market_data import MarketDataService
+from services.market_hours import now_riyadh
 from services.notifier import Notifier
 
 logger = logging.getLogger(__name__)
+
+# Calendar days of bars the rules need (50-session SMA plus the crossover lookback).
+SCAN_LOOKBACK_DAYS = 120
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,20 +163,31 @@ class AlertService:
             async with self._session_factory() as session:
                 companies = await CompanyRepository(session).list()
 
+            if force_refresh:
+                # One batched sync instead of a live request per ticker.
+                await self._market_data.sync_all()
+
+            async with self._session_factory() as session:
+                frames = await PriceRepository(session).load_frames(
+                    [c.ticker for c in companies],
+                    since=(now_riyadh() - timedelta(days=SCAN_LOOKBACK_DAYS)).date(),
+                )
+
             new_alerts: list[tuple[Company, Alert]] = []
             for company in companies:
-                try:
-                    history = await self._market_data.get_history(
-                        company.ticker, force_refresh=force_refresh
-                    )
-                except MarketDataUnavailableError as exc:
-                    logger.warning("Alert scan skipped %s: %s", company.ticker, exc)
-                    continue
-                enriched = self._analytics.enrich(history.frame)
+                frame = frames.get(company.ticker)
+                if frame is None or frame.empty:
+                    try:
+                        frame = (await self._market_data.get_history(company.ticker)).frame
+                    except MarketDataUnavailableError as exc:
+                        logger.warning("Alert scan skipped %s: %s", company.ticker, exc)
+                        continue
+                enriched = self._analytics.enrich(frame)
                 for candidate in evaluate_rules(company, enriched, self._settings):
                     stored = await self._persist(candidate)
                     if stored is not None:
                         new_alerts.append((company, stored))
+                await asyncio.sleep(0)  # keep the event loop responsive on small instances
 
             if new_alerts:
                 await self._analytics.invalidate()

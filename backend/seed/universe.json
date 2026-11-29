@@ -1,0 +1,1526 @@
+[
+ {
+  "symbol": "1010",
+  "name_en": "Riyad Bank",
+  "name_ar": "بنك الرياض",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1020",
+  "name_en": "Bank AlJazira",
+  "name_ar": "بنك الجزيرة",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1030",
+  "name_en": "Saudi Investment Bank",
+  "name_ar": "البنك السعودي للاستثمار",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1050",
+  "name_en": "Banque Saudi Fransi",
+  "name_ar": "البنك السعودي الفرنسي",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1060",
+  "name_en": "Saudi Awwal Bank",
+  "name_ar": "البنك السعودي الأول",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1080",
+  "name_en": "Arab National Bank",
+  "name_ar": "البنك العربي الوطني",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1111",
+  "name_en": "Saudi Tadawul Group",
+  "name_ar": "مجموعة تداول",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "1120",
+  "name_en": "Al Rajhi Bank",
+  "name_ar": "مصرف الراجحي",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1140",
+  "name_en": "Bank Albilad",
+  "name_ar": "بنك البلاد",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1150",
+  "name_en": "Alinma Bank",
+  "name_ar": "مصرف الإنماء",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1180",
+  "name_en": "Saudi National Bank",
+  "name_ar": "البنك الأهلي السعودي",
+  "sector": "Banks"
+ },
+ {
+  "symbol": "1182",
+  "name_en": "Amlak",
+  "name_ar": "أملاك",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "1183",
+  "name_en": "Sahl",
+  "name_ar": "سهل",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "1201",
+  "name_en": "Takween",
+  "name_ar": "تكوين",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1202",
+  "name_en": "MEPCO",
+  "name_ar": "مبكو",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1210",
+  "name_en": "BCI",
+  "name_ar": "بي سي آي",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1211",
+  "name_en": "Ma'aden",
+  "name_ar": "معادن",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1212",
+  "name_en": "Astra Industrial",
+  "name_ar": "أسترا الصناعية",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "1213",
+  "name_en": "Naseej",
+  "name_ar": "نسيج",
+  "sector": "Consumer Durables"
+ },
+ {
+  "symbol": "1214",
+  "name_en": "Shaker",
+  "name_ar": "شاكر",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "1301",
+  "name_en": "Aslak",
+  "name_ar": "أسلاك",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1302",
+  "name_en": "Bawan",
+  "name_ar": "بوان",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "1303",
+  "name_en": "EIC",
+  "name_ar": "الصناعات الكهربائية",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "1304",
+  "name_en": "AlYamamah Steel",
+  "name_ar": "اليمامة للحديد",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1320",
+  "name_en": "SSP",
+  "name_ar": "أنابيب السعودية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1321",
+  "name_en": "East Pipes",
+  "name_ar": "أنابيب الشرق",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1322",
+  "name_en": "AMAK",
+  "name_ar": "أماك",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1323",
+  "name_en": "UCIC",
+  "name_ar": "يو سي آي سي",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1324",
+  "name_en": "Saleh AlRashed",
+  "name_ar": "صالح الراشد",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1325",
+  "name_en": "Watani Steel",
+  "name_ar": "حديد وطني",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "1810",
+  "name_en": "Seera",
+  "name_ar": "سيرا",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "1820",
+  "name_en": "Baan",
+  "name_ar": "بان",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "1830",
+  "name_en": "Leejam Sports",
+  "name_ar": "لجام للرياضة",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "1831",
+  "name_en": "Maharah",
+  "name_ar": "مهارة",
+  "sector": "Commercial Services"
+ },
+ {
+  "symbol": "1832",
+  "name_en": "Sadr",
+  "name_ar": "صدر",
+  "sector": "Commercial Services"
+ },
+ {
+  "symbol": "1833",
+  "name_en": "AlMawarid",
+  "name_ar": "الموارد",
+  "sector": "Commercial Services"
+ },
+ {
+  "symbol": "1834",
+  "name_en": "SMASCO",
+  "name_ar": "سماسكو",
+  "sector": "Commercial Services"
+ },
+ {
+  "symbol": "1835",
+  "name_en": "Tamkeen",
+  "name_ar": "تمكين",
+  "sector": "Commercial Services"
+ },
+ {
+  "symbol": "2001",
+  "name_en": "Chemanol",
+  "name_ar": "كيمانول",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2010",
+  "name_en": "SABIC",
+  "name_ar": "سابك",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2020",
+  "name_en": "SABIC Agri-Nutrients",
+  "name_ar": "سابك للمغذيات الزراعية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2030",
+  "name_en": "SARCO",
+  "name_ar": "المصافي",
+  "sector": "Energy"
+ },
+ {
+  "symbol": "2040",
+  "name_en": "Saudi Ceramics",
+  "name_ar": "الخزف السعودي",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "2050",
+  "name_en": "Savola Group",
+  "name_ar": "مجموعة صافولا",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2060",
+  "name_en": "Tasnee",
+  "name_ar": "التصنيع",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2070",
+  "name_en": "SPIMACO",
+  "name_ar": "الدوائية",
+  "sector": "Pharma"
+ },
+ {
+  "symbol": "2080",
+  "name_en": "GASCO Holding",
+  "name_ar": "الغاز القابضة",
+  "sector": "Utilities"
+ },
+ {
+  "symbol": "2081",
+  "name_en": "AWPT",
+  "name_ar": "الخريف",
+  "sector": "Utilities"
+ },
+ {
+  "symbol": "2082",
+  "name_en": "ACWA Power",
+  "name_ar": "أكوا",
+  "sector": "Utilities"
+ },
+ {
+  "symbol": "2083",
+  "name_en": "Marafiq",
+  "name_ar": "مرافق",
+  "sector": "Utilities"
+ },
+ {
+  "symbol": "2084",
+  "name_en": "Miahona",
+  "name_ar": "مياهنا",
+  "sector": "Utilities"
+ },
+ {
+  "symbol": "2090",
+  "name_en": "NGC",
+  "name_ar": "جبسكو",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2100",
+  "name_en": "Wafrah",
+  "name_ar": "وفرة",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2110",
+  "name_en": "Saudi Cable",
+  "name_ar": "الكابلات السعودية",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "2120",
+  "name_en": "Saudi Advanced Industries",
+  "name_ar": "متطورة",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "2130",
+  "name_en": "SIDC",
+  "name_ar": "صدق",
+  "sector": "Consumer Durables"
+ },
+ {
+  "symbol": "2140",
+  "name_en": "Ayyan",
+  "name_ar": "أيان",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2150",
+  "name_en": "Zoujaj",
+  "name_ar": "زجاج",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2160",
+  "name_en": "Amiantit",
+  "name_ar": "أميانتيت",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "2170",
+  "name_en": "Alujain",
+  "name_ar": "اللجين",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2180",
+  "name_en": "FIPCO",
+  "name_ar": "فيبكو",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2190",
+  "name_en": "SISCO Holding",
+  "name_ar": "سيسكو القابضة",
+  "sector": "Transportation"
+ },
+ {
+  "symbol": "2200",
+  "name_en": "APC",
+  "name_ar": "أنابيب",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2210",
+  "name_en": "Nama Chemicals",
+  "name_ar": "نماء للكيماويات",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2220",
+  "name_en": "Maadaniyah",
+  "name_ar": "معدنية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2222",
+  "name_en": "Saudi Aramco",
+  "name_ar": "أرامكو السعودية",
+  "sector": "Energy"
+ },
+ {
+  "symbol": "2223",
+  "name_en": "Luberef",
+  "name_ar": "لوبريف",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2230",
+  "name_en": "Chemical",
+  "name_ar": "الكيميائية",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "2240",
+  "name_en": "Senaat",
+  "name_ar": "صناعات",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2250",
+  "name_en": "SIIG",
+  "name_ar": "المجموعة السعودية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2270",
+  "name_en": "SADAFCO",
+  "name_ar": "سدافكو",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2280",
+  "name_en": "Almarai",
+  "name_ar": "المراعي",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2281",
+  "name_en": "Tanmiah",
+  "name_ar": "تنمية",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2282",
+  "name_en": "Naqi",
+  "name_ar": "نقي",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2283",
+  "name_en": "First Mills",
+  "name_ar": "المطاحن الأولى",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2284",
+  "name_en": "Modern Mills",
+  "name_ar": "المطاحن الحديثة",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2285",
+  "name_en": "Arabian Mills",
+  "name_ar": "المطاحن العربية",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2286",
+  "name_en": "Fourth Milling",
+  "name_ar": "المطاحن الرابعة",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2287",
+  "name_en": "Entaj",
+  "name_ar": "إنتاج",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2288",
+  "name_en": "Nofoth",
+  "name_ar": "نفوذ",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "2290",
+  "name_en": "Yansab",
+  "name_ar": "ينساب",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2300",
+  "name_en": "Saudi Paper Manufacturing",
+  "name_ar": "صناعة الورق",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2310",
+  "name_en": "Sipchem",
+  "name_ar": "سبكيم العالمية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2320",
+  "name_en": "AlBabtain",
+  "name_ar": "البابطين",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "2330",
+  "name_en": "Advanced",
+  "name_ar": "المتقدمة",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2340",
+  "name_en": "Artex",
+  "name_ar": "ارتيكس",
+  "sector": "Consumer Durables"
+ },
+ {
+  "symbol": "2350",
+  "name_en": "Saudi Kayan",
+  "name_ar": "كيان السعودية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2360",
+  "name_en": "SVCP",
+  "name_ar": "الفخارية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "2370",
+  "name_en": "MESC",
+  "name_ar": "مسك",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "2380",
+  "name_en": "Petro Rabigh",
+  "name_ar": "بترو رابغ",
+  "sector": "Energy"
+ },
+ {
+  "symbol": "2381",
+  "name_en": "Arabian Drilling",
+  "name_ar": "الحفر العربية",
+  "sector": "Energy"
+ },
+ {
+  "symbol": "2382",
+  "name_en": "ADES",
+  "name_ar": "أديس",
+  "sector": "Energy"
+ },
+ {
+  "symbol": "3002",
+  "name_en": "Najran Cement",
+  "name_ar": "أسمنت نجران",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3003",
+  "name_en": "City Cement",
+  "name_ar": "أسمنت المدينة",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3004",
+  "name_en": "Northern Cement",
+  "name_ar": "أسمنت الشمالية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3005",
+  "name_en": "Umm Al-Qura Cement",
+  "name_ar": "أسمنت ام القرى",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3007",
+  "name_en": "Oasis",
+  "name_ar": "الواحة",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3008",
+  "name_en": "AlKathiri",
+  "name_ar": "الكثيري",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3010",
+  "name_en": "Arabian Cement",
+  "name_ar": "أسمنت العربية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3020",
+  "name_en": "Yamama Cement",
+  "name_ar": "أسمنت اليمامة",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3030",
+  "name_en": "Saudi Cement",
+  "name_ar": "أسمنت السعودية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3040",
+  "name_en": "Qassim Cement",
+  "name_ar": "أسمنت القصيم",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3050",
+  "name_en": "Southern Province Cement",
+  "name_ar": "أسمنت الجنوب",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3060",
+  "name_en": "Yanbu Cement",
+  "name_ar": "أسمنت ينبع",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3080",
+  "name_en": "Eastern Province Cement",
+  "name_ar": "أسمنت الشرقية",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3090",
+  "name_en": "Tabuk Cement",
+  "name_ar": "أسمنت تبوك",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3091",
+  "name_en": "Jouf Cement",
+  "name_ar": "أسمنت الجوف",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "3092",
+  "name_en": "Riyadh Cement",
+  "name_ar": "أسمنت الرياض",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "4001",
+  "name_en": "Abdullah Al Othaim Markets",
+  "name_ar": "أسواق عبدالله العثيم",
+  "sector": "Staples Retail"
+ },
+ {
+  "symbol": "4002",
+  "name_en": "Mouwasat Medical Services",
+  "name_ar": "المواساة",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4003",
+  "name_en": "United Electronics (eXtra)",
+  "name_ar": "إكسترا",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4004",
+  "name_en": "Dallah Health",
+  "name_ar": "دله الصحية",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4005",
+  "name_en": "Care",
+  "name_ar": "رعاية",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4006",
+  "name_en": "Farm Superstores",
+  "name_ar": "أسواق المزرعة",
+  "sector": "Staples Retail"
+ },
+ {
+  "symbol": "4007",
+  "name_en": "AlHammadi",
+  "name_ar": "الحمادي",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4008",
+  "name_en": "SACO",
+  "name_ar": "ساكو",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4009",
+  "name_en": "Saudi German Health",
+  "name_ar": "السعودي الألماني الصحية",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4011",
+  "name_en": "Lazurde",
+  "name_ar": "لازوردي",
+  "sector": "Consumer Durables"
+ },
+ {
+  "symbol": "4012",
+  "name_en": "AlAseel",
+  "name_ar": "الأصيل",
+  "sector": "Consumer Durables"
+ },
+ {
+  "symbol": "4013",
+  "name_en": "Dr. Sulaiman Al Habib",
+  "name_ar": "سليمان الحبيب",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4014",
+  "name_en": "Equipment House",
+  "name_ar": "دار المعدات",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4015",
+  "name_en": "Jamjoom Pharma",
+  "name_ar": "جمجوم فارما",
+  "sector": "Pharma"
+ },
+ {
+  "symbol": "4016",
+  "name_en": "Avalon Pharma",
+  "name_ar": "أفالون فارما",
+  "sector": "Pharma"
+ },
+ {
+  "symbol": "4017",
+  "name_en": "Fakeeh Care",
+  "name_ar": "فقيه الطبية",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4018",
+  "name_en": "AlMoosa",
+  "name_ar": "الموسى",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4019",
+  "name_en": "SMC Healthcare",
+  "name_ar": "اس ام سي للرعاية الصحية",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4020",
+  "name_en": "Saudi Real Estate",
+  "name_ar": "العقارية",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4021",
+  "name_en": "CMCER",
+  "name_ar": "المركز الكندي الطبي",
+  "sector": "Health Care"
+ },
+ {
+  "symbol": "4030",
+  "name_en": "Bahri",
+  "name_ar": "البحري",
+  "sector": "Energy"
+ },
+ {
+  "symbol": "4031",
+  "name_en": "SGS",
+  "name_ar": "الخدمات الأرضية",
+  "sector": "Transportation"
+ },
+ {
+  "symbol": "4040",
+  "name_en": "SAPTCO",
+  "name_ar": "سابتكو",
+  "sector": "Transportation"
+ },
+ {
+  "symbol": "4050",
+  "name_en": "SASCO",
+  "name_ar": "ساسكو",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4051",
+  "name_en": "Baazeem",
+  "name_ar": "باعظيم",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4061",
+  "name_en": "Anaam Holding",
+  "name_ar": "أنعام القابضة",
+  "sector": "Staples Retail"
+ },
+ {
+  "symbol": "4070",
+  "name_en": "TAPRCO",
+  "name_ar": "تهامة",
+  "sector": "Media"
+ },
+ {
+  "symbol": "4071",
+  "name_en": "AlArabia",
+  "name_ar": "العربية",
+  "sector": "Media"
+ },
+ {
+  "symbol": "4072",
+  "name_en": "MBC Group",
+  "name_ar": "مجموعة إم بي سي",
+  "sector": "Media"
+ },
+ {
+  "symbol": "4080",
+  "name_en": "Sinad Holding",
+  "name_ar": "سناد القابضة",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "4081",
+  "name_en": "Nayifat",
+  "name_ar": "النايفات",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "4082",
+  "name_en": "MRNA",
+  "name_ar": "مرنة",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "4083",
+  "name_en": "Tasheel",
+  "name_ar": "تسهيل",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "4084",
+  "name_en": "Derayah",
+  "name_ar": "دراية",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "4090",
+  "name_en": "Taiba",
+  "name_ar": "طيبة",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "4100",
+  "name_en": "MCDC",
+  "name_ar": "مكة",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4110",
+  "name_en": "BATIC",
+  "name_ar": "باتك",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "4130",
+  "name_en": "Saudi Darb",
+  "name_ar": "درب السعودية",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "4140",
+  "name_en": "SIECO",
+  "name_ar": "صادرات",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "4141",
+  "name_en": "AlOmran",
+  "name_ar": "العمران",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "4142",
+  "name_en": "Riyadh Cables",
+  "name_ar": "كابلات الرياض",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "4143",
+  "name_en": "TALCO",
+  "name_ar": "تالكو",
+  "sector": "Materials"
+ },
+ {
+  "symbol": "4144",
+  "name_en": "Raoom",
+  "name_ar": "رؤوم",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "4145",
+  "name_en": "OGC",
+  "name_ar": "أو جي سي",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "4146",
+  "name_en": "GAS",
+  "name_ar": "جاز",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "4147",
+  "name_en": "CGS",
+  "name_ar": "سي جي إس",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "4148",
+  "name_en": "AlWasail Industrial",
+  "name_ar": "الوسائل الصناعية",
+  "sector": "Capital Goods"
+ },
+ {
+  "symbol": "4150",
+  "name_en": "ARDCO",
+  "name_ar": "التعمير",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4160",
+  "name_en": "Thimar",
+  "name_ar": "ثمار",
+  "sector": "Staples Retail"
+ },
+ {
+  "symbol": "4161",
+  "name_en": "BinDawood",
+  "name_ar": "بن داود",
+  "sector": "Staples Retail"
+ },
+ {
+  "symbol": "4162",
+  "name_en": "AlMunajem",
+  "name_ar": "المنجم",
+  "sector": "Staples Retail"
+ },
+ {
+  "symbol": "4163",
+  "name_en": "AlDawaa",
+  "name_ar": "الدواء",
+  "sector": "Staples Retail"
+ },
+ {
+  "symbol": "4164",
+  "name_en": "Nahdi Medical",
+  "name_ar": "النهدي",
+  "sector": "Staples Retail"
+ },
+ {
+  "symbol": "4165",
+  "name_en": "AlMajed Oud",
+  "name_ar": "الماجد للعود",
+  "sector": "Household Products"
+ },
+ {
+  "symbol": "4170",
+  "name_en": "Shams",
+  "name_ar": "شمس",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "4180",
+  "name_en": "Fitaihi Group",
+  "name_ar": "مجموعة فتيحي",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4190",
+  "name_en": "Jarir Marketing",
+  "name_ar": "جرير",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4191",
+  "name_en": "Abo Moati",
+  "name_ar": "أبو معطي",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4192",
+  "name_en": "AlSaif Gallery",
+  "name_ar": "السيف غاليري",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4193",
+  "name_en": "Nice One",
+  "name_ar": "نايس ون",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4194",
+  "name_en": "Build Station",
+  "name_ar": "محطة البناء",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4200",
+  "name_en": "AlDrees",
+  "name_ar": "الدريس",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4210",
+  "name_en": "SRMG",
+  "name_ar": "الأبحاث والإعلام",
+  "sector": "Media"
+ },
+ {
+  "symbol": "4220",
+  "name_en": "Emaar Economic City",
+  "name_ar": "إعمار",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4230",
+  "name_en": "Red Sea",
+  "name_ar": "البحر الأحمر",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4240",
+  "name_en": "AFG Retail",
+  "name_ar": "إيه إف جي ريتيل",
+  "sector": "Discretionary Retail"
+ },
+ {
+  "symbol": "4250",
+  "name_en": "Jabal Omar",
+  "name_ar": "جبل عمر",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "4260",
+  "name_en": "Budget Saudi",
+  "name_ar": "بدجت السعودية",
+  "sector": "Transportation"
+ },
+ {
+  "symbol": "4261",
+  "name_en": "Theeb",
+  "name_ar": "ذيب",
+  "sector": "Transportation"
+ },
+ {
+  "symbol": "4262",
+  "name_en": "Lumi",
+  "name_ar": "لومي",
+  "sector": "Transportation"
+ },
+ {
+  "symbol": "4263",
+  "name_en": "SAL",
+  "name_ar": "سال",
+  "sector": "Transportation"
+ },
+ {
+  "symbol": "4264",
+  "name_en": "Flynas",
+  "name_ar": "طيران ناس",
+  "sector": "Transportation"
+ },
+ {
+  "symbol": "4265",
+  "name_en": "Cherry",
+  "name_ar": "شري",
+  "sector": "Transportation"
+ },
+ {
+  "symbol": "4270",
+  "name_en": "SPPC",
+  "name_ar": "طباعة وتغليف",
+  "sector": "Commercial Services"
+ },
+ {
+  "symbol": "4280",
+  "name_en": "Kingdom",
+  "name_ar": "المملكة",
+  "sector": "Financial Services"
+ },
+ {
+  "symbol": "4290",
+  "name_en": "AlKhaleej Training",
+  "name_ar": "الخليج للتدريب",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "4291",
+  "name_en": "National Company for Learning & Education",
+  "name_ar": "الوطنية للتعليم",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "4292",
+  "name_en": "Ataa",
+  "name_ar": "عطاء",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "4300",
+  "name_en": "Dar AlArkan",
+  "name_ar": "دار الأركان",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4310",
+  "name_en": "KEC",
+  "name_ar": "مدينة المعرفة",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4320",
+  "name_en": "AlAndalus",
+  "name_ar": "الأندلس",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4321",
+  "name_en": "Cenomi Centers",
+  "name_ar": "سينومي سنترز",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4322",
+  "name_en": "Retal",
+  "name_ar": "رتال",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4323",
+  "name_en": "Sumou",
+  "name_ar": "سمو",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4324",
+  "name_en": "Banan",
+  "name_ar": "بنان",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4325",
+  "name_en": "Masar",
+  "name_ar": "مسار",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4326",
+  "name_en": "AlMajdiah",
+  "name_ar": "الماجدية",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4327",
+  "name_en": "AlRamz",
+  "name_ar": "الرمز",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "4328",
+  "name_en": "Ladun",
+  "name_ar": "لدن",
+  "sector": "Real Estate"
+ },
+ {
+  "symbol": "5110",
+  "name_en": "Saudi Electricity",
+  "name_ar": "الكهرباء السعودية",
+  "sector": "Utilities"
+ },
+ {
+  "symbol": "6001",
+  "name_en": "Halwani Bros",
+  "name_ar": "حلواني إخوان",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "6002",
+  "name_en": "Herfy Foods",
+  "name_ar": "هرفي للأغذية",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6004",
+  "name_en": "Catrion",
+  "name_ar": "كاتريون",
+  "sector": "Commercial Services"
+ },
+ {
+  "symbol": "6010",
+  "name_en": "NADEC",
+  "name_ar": "نادك",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "6012",
+  "name_en": "Raydan",
+  "name_ar": "ريدان",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6013",
+  "name_en": "DWF",
+  "name_ar": "التطويرية الغذائية",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6014",
+  "name_en": "AlAmar",
+  "name_ar": "الآمار",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6015",
+  "name_en": "Americana",
+  "name_ar": "أمريكانا",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6016",
+  "name_en": "Burgerizzr",
+  "name_ar": "برغرايززر",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6017",
+  "name_en": "Jahez",
+  "name_ar": "جاهز",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6018",
+  "name_en": "Sport Clubs",
+  "name_ar": "الأندية للرياضة",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6019",
+  "name_en": "AlMasar AlShamil",
+  "name_ar": "المسار الشامل",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6020",
+  "name_en": "GACO",
+  "name_ar": "جاكو",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "6022",
+  "name_en": "Armah",
+  "name_ar": "أرماح",
+  "sector": "Consumer Services"
+ },
+ {
+  "symbol": "6040",
+  "name_en": "TADCO",
+  "name_ar": "تبوك الزراعية",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "6050",
+  "name_en": "SFICO",
+  "name_ar": "الأسماك",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "6060",
+  "name_en": "Sharqiyah Development",
+  "name_ar": "الشرقية للتنمية",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "6070",
+  "name_en": "AlJouf",
+  "name_ar": "الجوف",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "6090",
+  "name_en": "JAZADCO",
+  "name_ar": "جازادكو",
+  "sector": "Food & Beverages"
+ },
+ {
+  "symbol": "7010",
+  "name_en": "stc",
+  "name_ar": "الاتصالات السعودية",
+  "sector": "Telecom"
+ },
+ {
+  "symbol": "7020",
+  "name_en": "Mobily",
+  "name_ar": "موبايلي",
+  "sector": "Telecom"
+ },
+ {
+  "symbol": "7030",
+  "name_en": "Zain KSA",
+  "name_ar": "زين السعودية",
+  "sector": "Telecom"
+ },
+ {
+  "symbol": "7040",
+  "name_en": "Go Telecom",
+  "name_ar": "قو للإتصالات",
+  "sector": "Telecom"
+ },
+ {
+  "symbol": "7200",
+  "name_en": "MIS",
+  "name_ar": "ام آي اس",
+  "sector": "Software & Services"
+ },
+ {
+  "symbol": "7201",
+  "name_en": "Arab Sea",
+  "name_ar": "بحر العرب",
+  "sector": "Software & Services"
+ },
+ {
+  "symbol": "7202",
+  "name_en": "Solutions",
+  "name_ar": "سلوشنز",
+  "sector": "Software & Services"
+ },
+ {
+  "symbol": "7203",
+  "name_en": "ELM",
+  "name_ar": "علم",
+  "sector": "Software & Services"
+ },
+ {
+  "symbol": "7204",
+  "name_en": "2P",
+  "name_ar": "توبي",
+  "sector": "Software & Services"
+ },
+ {
+  "symbol": "7205",
+  "name_en": "DBS",
+  "name_ar": "دي بي اس",
+  "sector": "Software & Services"
+ },
+ {
+  "symbol": "7211",
+  "name_en": "AZM",
+  "name_ar": "عزم",
+  "sector": "Software & Services"
+ },
+ {
+  "symbol": "8010",
+  "name_en": "Tawuniya",
+  "name_ar": "التعاونية",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8012",
+  "name_en": "Jazira Takaful",
+  "name_ar": "جزيرة تكافل",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8020",
+  "name_en": "Malath Insurance",
+  "name_ar": "ملاذ للتأمين",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8030",
+  "name_en": "Medgulf",
+  "name_ar": "ميدغلف للتأمين",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8040",
+  "name_en": "Mutakamela",
+  "name_ar": "متكاملة",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8050",
+  "name_en": "Salama",
+  "name_ar": "سلامة",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8060",
+  "name_en": "Walaa",
+  "name_ar": "ولاء",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8070",
+  "name_en": "Arabian Shield",
+  "name_ar": "الدرع العربي",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8100",
+  "name_en": "Saico",
+  "name_ar": "سايكو",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8120",
+  "name_en": "Gulf Union AlAhlia",
+  "name_ar": "إتحاد الخليج الأهلية",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8150",
+  "name_en": "ACIG",
+  "name_ar": "أسيج",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8160",
+  "name_en": "AICC",
+  "name_ar": "التأمين العربية",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8170",
+  "name_en": "AlEtihad",
+  "name_ar": "الاتحاد",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8180",
+  "name_en": "AlSagr Insurance",
+  "name_ar": "الصقر للتأمين",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8190",
+  "name_en": "UCA",
+  "name_ar": "المتحدة للتأمين",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8200",
+  "name_en": "Saudi Re",
+  "name_ar": "الإعادة السعودية",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8210",
+  "name_en": "Bupa Arabia",
+  "name_ar": "بوبا العربية",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8230",
+  "name_en": "AlRajhi Takaful",
+  "name_ar": "تكافل الراجحي",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8240",
+  "name_en": "Chubb",
+  "name_ar": "تشب",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8250",
+  "name_en": "GIG",
+  "name_ar": "جي آي جي",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8260",
+  "name_en": "Gulf General",
+  "name_ar": "الخليجية العامة",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8280",
+  "name_en": "Liva",
+  "name_ar": "ليفا",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8300",
+  "name_en": "Wataniya",
+  "name_ar": "الوطنية",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8310",
+  "name_en": "Amana Insurance",
+  "name_ar": "أمانة للتأمين",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8311",
+  "name_en": "Enaya",
+  "name_ar": "عناية",
+  "sector": "Insurance"
+ },
+ {
+  "symbol": "8313",
+  "name_en": "Rasan",
+  "name_ar": "رسن",
+  "sector": "Software & Services"
+ }
+]

@@ -1,5 +1,6 @@
-# Render Blueprint: deploys the FastAPI backend, PostgreSQL and a Redis-compatible
-# Key Value store. The Next.js frontend is deployed separately on Vercel.
+# Render Blueprint: deploys the FastAPI backend and a Redis-compatible Key Value
+# store. PostgreSQL is hosted on Neon (free, does not expire); paste its connection
+# string into DATABASE_URL when Render asks. The Next.js frontend is deployed on Vercel.
 # Docs: https://render.com/docs/blueprint-spec
 services:
   - type: web
@@ -16,10 +17,11 @@ services:
         value: production
       - key: LOG_LEVEL
         value: INFO
+      # Neon connection string, e.g.
+      # postgresql://user:password@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require
+      # It is converted to the asyncpg format automatically.
       - key: DATABASE_URL
-        fromDatabase:
-          name: tasi-db
-          property: connectionString
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
@@ -42,10 +44,3 @@ services:
     region: frankfurt
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []
-
-databases:
-  - name: tasi-db
-    databaseName: tasi
-    user: tasi
-    plan: free
-    region: frankfurt

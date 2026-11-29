@@ -201,9 +201,9 @@ npm run dev                         # http://localhost:3000
 ```
 
 
-### Option C: Deploy online (Vercel + Render)
+### Option C: Deploy online (Vercel + Render + Neon)
 
-The frontend deploys to Vercel and the API, PostgreSQL and Redis deploy to Render from the included [`render.yaml`](render.yaml) Blueprint. Step-by-step guide: [docs/DEPLOY.md](docs/DEPLOY.md).
+The frontend deploys to Vercel, PostgreSQL runs on Neon, and the API and Redis deploy to Render from the included [`render.yaml`](render.yaml) Blueprint. Step-by-step guide: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## API reference
 

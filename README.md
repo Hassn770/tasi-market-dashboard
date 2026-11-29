@@ -14,7 +14,7 @@ alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financi
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-115%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-118%20passing-brightgreen)
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -35,7 +35,7 @@ alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financi
 | **Alert engine** | Volume spikes (≥ 2x the 30D average), Golden/Death Cross, RSI overbought/oversold. Idempotent per ticker, type and session, with optional Telegram push |
 | **"Najd Night" dashboard** | Next.js App Router + TypeScript + Tailwind with its own visual identity (sand-gold accent, Najdi star pattern, colour-blind-checked teal/coral for gains and losses): scrolling quote tape, index hero with an interactive 12-month area chart, market-pulse gauge and breadth bar, a sector-grouped market heat map built on a hand-written squarified treemap, top setups with score reasons, sector strength bars, sortable/filterable stocks table with RSI meters, optimistic watchlist, alerts feed, candlestick chart with SMA overlays, volume and a synchronised RSI pane |
 | **Zero-setup local mode** | PostgreSQL unreachable or not configured → automatic SQLite fallback |
-| **Quality** | 79 pytest + 36 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
+| **Quality** | 82 pytest + 36 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
 
 ## System architecture
 
@@ -200,6 +200,11 @@ cp .env.example .env.local          # NEXT_PUBLIC_API_URL=http://localhost:8000
 npm run dev                         # http://localhost:3000
 ```
 
+
+### Option C: Deploy online (Vercel + Render)
+
+The frontend deploys to Vercel and the API, PostgreSQL and Redis deploy to Render from the included [`render.yaml`](render.yaml) Blueprint. Step-by-step guide: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## API reference
 
 All endpoints are prefixed with `/api/v1`. Tickers accept `2222`, `2222.sr` or `2222.SR`.
@@ -275,7 +280,7 @@ To open it: start the stack with `docker compose up -d`, open `powerbi/TASI.pbip
 ## Testing & quality
 
 ```bash
-# Backend: 79 tests, fully offline (fake yfinance, fakeredis, recording notifier)
+# Backend: 82 tests, fully offline (fake yfinance, fakeredis, recording notifier)
 cd backend && pytest -q && ruff check . && ruff format --check .
 
 # Frontend: 36 tests + lint + strict type-check + production build

@@ -1,7 +1,17 @@
 "use client";
 
 import clsx from "clsx";
-import { ArrowDown, ArrowUp, ArrowUpDown, Flame, Search, Star, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+  Search,
+  Star,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
@@ -27,6 +37,8 @@ import type { Analysis, Overview } from "@/lib/types";
 import { ScoreBadge } from "./ScoreBadge";
 import { ScoreDialog } from "./ScoreDialog";
 import { WatchlistStar } from "./WatchlistStar";
+
+const PAGE_SIZE = 25;
 
 const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
   { key: "price", label: "Price", className: "text-right" },
@@ -131,6 +143,7 @@ export function StocksTable() {
   const [sortKey, setSortKey] = useState<SortKey>("score");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selected, setSelected] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
 
   const items = useMemo(() => data?.items ?? [], [data]);
   const sectors = useMemo(() => sectorsOf(items), [items]);
@@ -138,10 +151,14 @@ export function StocksTable() {
     () => sortStocks(filterStocks(items, { query, sector, watchlistOnly }), sortKey, sortDir),
     [items, query, sector, watchlistOnly, sortKey, sortDir],
   );
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount - 1);
+  const pageRows = rows.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
   const selectedAnalysis = items.find((i) => i.company.ticker === selected) ?? null;
   const watchCount = items.filter((i) => i.company.is_watchlist).length;
 
   function onSort(key: SortKey) {
+    setPage(0);
     if (key === sortKey) setSortDir((d) => (d === "desc" ? "asc" : "desc"));
     else {
       setSortKey(key);
@@ -158,7 +175,7 @@ export function StocksTable() {
           Stocks <span lang="ar" className="font-normal text-ink-400">· الأسهم</span>
         </span>
       }
-      subtitle={data ? `${rows.length} of ${data.count} shown · auto-refresh every minute` : undefined}
+      subtitle={data ? `${rows.length} of ${data.count} stocks · auto-refresh every minute` : undefined}
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-ink-700 px-4 py-3">
         <label className="relative min-w-[14rem] flex-1">
@@ -166,14 +183,20 @@ export function StocksTable() {
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-400" />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(0);
+            }}
             placeholder="Search ticker, name or الاسم…"
             className="w-full rounded-md border border-ink-700 bg-ink-850 py-1.5 pl-8 pr-8 text-sm placeholder:text-ink-400 focus:border-accent/60 focus:outline-none"
           />
           {query && (
             <button
               type="button"
-              onClick={() => setQuery("")}
+              onClick={() => {
+                setQuery("");
+                setPage(0);
+              }}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-100"
               aria-label="Clear search"
             >
@@ -185,7 +208,10 @@ export function StocksTable() {
           <span className="sr-only">Sector</span>
           <select
             value={sector}
-            onChange={(e) => setSector(e.target.value)}
+            onChange={(e) => {
+              setSector(e.target.value);
+              setPage(0);
+            }}
             className="rounded-md border border-ink-700 bg-ink-850 py-1.5 pl-2 pr-7 text-sm focus:border-accent/60 focus:outline-none"
           >
             <option value={ALL_SECTORS}>All sectors · كل القطاعات</option>
@@ -198,7 +224,10 @@ export function StocksTable() {
         </label>
         <button
           type="button"
-          onClick={() => setWatchlistOnly((v) => !v)}
+          onClick={() => {
+            setWatchlistOnly((v) => !v);
+            setPage(0);
+          }}
           aria-pressed={watchlistOnly}
           className={clsx(
             "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm",
@@ -245,7 +274,7 @@ export function StocksTable() {
               </tr>
             </thead>
             <tbody className="divide-y divide-ink-800">
-              {rows.map((item) => {
+              {pageRows.map((item) => {
                 const { company, quote, indicators, score } = item;
                 const spike = isNum(indicators.volume_ratio) && indicators.volume_ratio >= 2;
                 return (
@@ -320,9 +349,45 @@ export function StocksTable() {
               )}
             </tbody>
           </table>
+          {pageCount > 1 && (
+            <nav
+              aria-label="Stocks pages"
+              className="flex items-center justify-between gap-3 border-t border-ink-800 px-4 py-2.5 text-xs text-ink-400"
+            >
+              <span className="tabular">
+                {currentPage * PAGE_SIZE + 1}–{Math.min((currentPage + 1) * PAGE_SIZE, rows.length)} of{" "}
+                {rows.length}
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setPage(currentPage - 1)}
+                  disabled={currentPage === 0}
+                  className="inline-flex items-center rounded-md border border-ink-700 px-2 py-1 hover:bg-ink-800 disabled:opacity-40"
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="size-3.5" aria-hidden />
+                </button>
+                <span className="tabular px-2 text-ink-300">
+                  {currentPage + 1} / {pageCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPage(currentPage + 1)}
+                  disabled={currentPage >= pageCount - 1}
+                  className="inline-flex items-center rounded-md border border-ink-700 px-2 py-1 hover:bg-ink-800 disabled:opacity-40"
+                  aria-label="Next page"
+                >
+                  <ChevronRight className="size-3.5" aria-hidden />
+                </button>
+              </div>
+            </nav>
+          )}
           {data && data.unavailable.length > 0 && (
             <p className="border-t border-ink-800 px-4 py-2 text-xs text-ink-400">
-              Data temporarily unavailable for: {data.unavailable.join(", ")}
+              Data temporarily unavailable for {data.unavailable.length} stock
+              {data.unavailable.length === 1 ? "" : "s"}: {data.unavailable.slice(0, 12).join(", ")}
+              {data.unavailable.length > 12 ? "…" : ""}
             </p>
           )}
         </div>

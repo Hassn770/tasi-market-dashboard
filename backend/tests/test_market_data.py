@@ -42,10 +42,10 @@ async def test_unavailable_when_no_source_has_data(container, provider):
         await container.market_data.get_history("4190.SR", force_refresh=True)
 
 
-async def test_sync_all_covers_index_and_companies(container, provider):
+async def test_sync_all_covers_index_and_companies(container, provider, small_universe):
     synced = await container.market_data.sync_all()
     assert "^TASI.SR" in synced
-    assert len(synced) == 21
+    assert len(synced) == len(small_universe)
     assert all(v > 0 for v in synced.values())
 
 

@@ -124,6 +124,30 @@ class YFinanceProvider:
             raise ProviderRateLimitedError(str(exc)) from exc
         return normalize_ohlcv(raw)
 
+    async def fetch_history_batch(self, tickers: list[str], period: str) -> dict[str, pd.DataFrame]:
+        """Download many tickers in one Yahoo request (far fewer calls than one per ticker)."""
+        return await asyncio.to_thread(self._fetch_batch_sync, tickers, period)
+
+    @staticmethod
+    def _fetch_batch_sync(tickers: list[str], period: str) -> dict[str, pd.DataFrame]:
+        import yfinance as yf
+        from yfinance.exceptions import YFRateLimitError
+
+        try:
+            raw = yf.download(
+                tickers,
+                period=period,
+                interval="1d",
+                group_by="ticker",
+                auto_adjust=False,
+                actions=False,
+                threads=False,
+                progress=False,
+            )
+        except YFRateLimitError as exc:
+            raise ProviderRateLimitedError(str(exc)) from exc
+        return split_batch_frame(raw, tickers)
+
     async def fetch_fundamentals(self, ticker: str) -> dict[str, Any]:
         return await asyncio.to_thread(self._fundamentals_sync, ticker)
 
@@ -137,6 +161,28 @@ class YFinanceProvider:
         except YFRateLimitError as exc:
             raise ProviderRateLimitedError(str(exc)) from exc
         return {key: info.get(source) for key, source in FUNDAMENTAL_FIELDS.items()}
+
+
+def split_batch_frame(raw: pd.DataFrame | None, tickers: list[str]) -> dict[str, pd.DataFrame]:
+    """Split a `yf.download(group_by="ticker")` frame into one normalised frame per ticker.
+
+    Tickers Yahoo could not serve come back as all-NaN columns; they map to an empty frame.
+    """
+    out: dict[str, pd.DataFrame] = {}
+    if raw is None or raw.empty:
+        return {t: normalize_ohlcv(pd.DataFrame()) for t in tickers}
+    multi = isinstance(raw.columns, pd.MultiIndex)
+    available = set(raw.columns.get_level_values(0)) if multi else set()
+    for ticker in tickers:
+        if multi:
+            part = raw[ticker] if ticker in available else pd.DataFrame()
+        else:
+            part = raw if len(tickers) == 1 else pd.DataFrame()
+        try:
+            out[ticker] = normalize_ohlcv(part)
+        except KeyError:
+            out[ticker] = normalize_ohlcv(pd.DataFrame())
+    return out
 
 
 def _clean_number(value: Any) -> float | None:
@@ -187,6 +233,13 @@ class MarketDataService:
             if cached is not None and not cached.empty:
                 return HistoryResult(ticker, cached, DataSource.CACHE)
 
+            # Prices only change when the scheduled batch sync writes them, so a cache
+            # miss reads the database instead of calling Yahoo once per ticker.
+            stored = await self._load_stored(ticker)
+            if not stored.empty:
+                await self._cache.set_frame(key, stored)
+                return HistoryResult(ticker, stored, DataSource.DATABASE)
+
         live = await self._fetch_live(ticker)
         if live is not None:
             await self._persist(ticker, live)
@@ -211,11 +264,7 @@ class MarketDataService:
             try:
                 frame = await self._provider.fetch_history(ticker, self._settings.history_period)
             except ProviderRateLimitedError:
-                self._cooldown_until = time.monotonic() + self._settings.rate_limit_cooldown_seconds
-                logger.warning(
-                    "yfinance rate limit hit; pausing live fetches for %ss",
-                    self._settings.rate_limit_cooldown_seconds,
-                )
+                self._start_cooldown()
                 return None
             except Exception as exc:
                 logger.warning("Live fetch failed for %s: %s", ticker, exc)
@@ -271,22 +320,82 @@ class MarketDataService:
         return quote_from_frame(ticker, result.frame), result.source
 
     async def sync_all(self) -> dict[str, int]:
-        """Force-refresh every tracked ticker (including the index). Returns rows per ticker."""
+        """Refresh every tracked ticker (index included). Returns fresh rows per ticker.
+
+        Tickers are downloaded in batches (`sync_batch_size` per Yahoo request) with a short
+        pause between batches. Tickers that already have a year of stored history only
+        fetch the recent window, which keeps each sync small.
+        """
         async with self._session_factory() as session:
             companies = await CompanyRepository(session).list(include_index=True)
+            counts = await PriceRepository(session).counts_by_ticker()
         tickers = [c.ticker for c in companies]
+        full = [t for t in tickers if counts.get(t, 0) < self._settings.full_history_min_rows]
+        recent = [t for t in tickers if t not in set(full)]
 
-        async def _one(ticker: str) -> tuple[str, int]:
-            try:
-                result = await self.get_history(ticker, force_refresh=True)
-            except MarketDataUnavailableError:
-                return ticker, 0
-            return ticker, len(result.frame) if result.source is DataSource.LIVE else 0
+        results: dict[str, int] = dict.fromkeys(tickers, 0)
+        for group, period in (
+            (full, self._settings.history_period),
+            (recent, self._settings.incremental_period),
+        ):
+            size = max(1, self._settings.sync_batch_size)
+            for start in range(0, len(group), size):
+                if self.rate_limited:
+                    logger.warning("Sync stopped early: provider is cooling down")
+                    break
+                chunk = group[start : start + size]
+                frames = await self._fetch_many(chunk, period)
+                for ticker, frame in frames.items():
+                    results[ticker] = await self._store_fresh(ticker, frame)
+                if start + size < len(group):
+                    await asyncio.sleep(self._settings.sync_batch_pause_seconds)
 
-        pairs = await asyncio.gather(*(_one(t) for t in tickers))
         await self._cache.delete_pattern("analysis:*")
         await self._cache.delete_pattern("overview*")
-        return dict(pairs)
+        ok = sum(1 for v in results.values() if v > 0)
+        logger.info("Market sync finished: %d/%d tickers refreshed", ok, len(results))
+        return results
+
+    async def _fetch_many(self, tickers: list[str], period: str) -> dict[str, pd.DataFrame]:
+        batch = getattr(self._provider, "fetch_history_batch", None)
+        if batch is None:
+            pairs = await asyncio.gather(*(self._fetch_one(t, period) for t in tickers))
+            return dict(pairs)
+        try:
+            return await batch(tickers, period)
+        except ProviderRateLimitedError:
+            self._start_cooldown()
+        except Exception as exc:
+            logger.warning("Batch fetch failed for %d tickers: %s", len(tickers), exc)
+        return {}
+
+    async def _fetch_one(self, ticker: str, period: str) -> tuple[str, pd.DataFrame]:
+        async with self._semaphore:
+            try:
+                frame = await self._provider.fetch_history(ticker, period)
+            except ProviderRateLimitedError:
+                self._start_cooldown()
+                frame = None
+            except Exception as exc:
+                logger.warning("Live fetch failed for %s: %s", ticker, exc)
+                frame = None
+        return ticker, normalize_ohlcv(frame) if frame is not None else normalize_ohlcv(
+            pd.DataFrame()
+        )
+
+    def _start_cooldown(self) -> None:
+        self._cooldown_until = time.monotonic() + self._settings.rate_limit_cooldown_seconds
+        logger.warning(
+            "yfinance rate limit hit; pausing live fetches for %ss",
+            self._settings.rate_limit_cooldown_seconds,
+        )
+
+    async def _store_fresh(self, ticker: str, frame: pd.DataFrame) -> int:
+        if frame.empty:
+            return 0
+        await self._persist(ticker, frame)
+        await self._cache.delete_pattern(self._cache_key(ticker))
+        return len(frame)
 
 
 def merge_history(stored: pd.DataFrame, live: pd.DataFrame) -> pd.DataFrame:

@@ -41,6 +41,15 @@ class Settings(BaseSettings):
     # --- Market data -------------------------------------------------------
     history_period: str = "1y"
     fetch_concurrency: int = 4
+    # Batch sync: tickers per Yahoo request, pause between requests, and the short window
+    # fetched for tickers that already hold `full_history_min_rows` stored sessions.
+    sync_batch_size: int = 40
+    sync_batch_pause_seconds: float = 2.0
+    incremental_period: str = "1mo"
+    full_history_min_rows: int = 200
+    # yfinance still makes one HTTP call per ticker inside a batch, so intraday syncs of the
+    # full market are spaced out to stay well under Yahoo's informal rate limits.
+    intraday_sync_seconds: int = 1800
     rate_limit_cooldown_seconds: int = 300
     fundamentals_ttl_seconds: int = 21600
 

@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from api.router import api_router
@@ -21,7 +22,8 @@ from core.exceptions import (
 )
 from core.logging import configure_logging
 from seed.seed import seed_companies
-from workers.scheduler import AlertScheduler
+from services.refresh import MarketRefresher
+from workers.scheduler import PeriodicScheduler
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +45,14 @@ def create_app(
         if settings.seed_on_startup:
             async with container.session_factory() as session:
                 await seed_companies(session)
-        scheduler = AlertScheduler(container.alerts, settings.scanner_interval_seconds)
+        refresher = MarketRefresher(
+            container.market_data,
+            container.analytics,
+            container.alerts,
+            container.cache,
+            settings.intraday_sync_seconds,
+        )
+        scheduler = PeriodicScheduler(refresher.run_once, settings.scanner_interval_seconds)
         if settings.scanner_enabled:
             scheduler.start()
         logger.info("%s ready (db=%s)", settings.app_name, container.engine.dialect.name)
@@ -59,6 +68,8 @@ def create_app(
         description="Analytics, scoring and volume alerts for the Saudi stock market (TASI).",
         lifespan=lifespan,
     )
+    # The full-market overview is a few hundred KB of JSON; gzip cuts it by ~85%.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

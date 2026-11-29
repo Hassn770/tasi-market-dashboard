@@ -65,6 +65,43 @@ class RecordingNotifier:
         return True
 
 
+# Tests run on a 20-company slice of the real universe so each case stays fast.
+TEST_TICKERS = frozenset(
+    {
+        "2222.SR",
+        "2380.SR",
+        "1120.SR",
+        "1180.SR",
+        "1010.SR",
+        "1060.SR",
+        "1150.SR",
+        "7010.SR",
+        "7020.SR",
+        "7030.SR",
+        "2010.SR",
+        "1211.SR",
+        "2020.SR",
+        "4013.SR",
+        "4002.SR",
+        "4190.SR",
+        "4003.SR",
+        "2082.SR",
+        "5110.SR",
+        "2280.SR",
+    }
+)
+
+
+@pytest.fixture(autouse=True)
+def small_universe(monkeypatch):
+    import seed.seed as seed_module
+    from seed.companies import ALL_SEEDS
+
+    subset = tuple(s for s in ALL_SEEDS if s["is_index"] or s["ticker"] in TEST_TICKERS)
+    monkeypatch.setattr(seed_module, "ALL_SEEDS", subset)
+    return subset
+
+
 @pytest.fixture
 def settings(tmp_path) -> Settings:
     return Settings(

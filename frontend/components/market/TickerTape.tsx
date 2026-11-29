@@ -8,12 +8,17 @@ import { api, keys } from "@/lib/api";
 import { formatPct, formatPrice, isNum, tickerCode } from "@/lib/format";
 import type { Analysis, Overview } from "@/lib/types";
 
+const TAPE_SIZE = 30;
+
 /** Scrolling quote strip under the navbar. Pauses on hover; static for reduced motion. */
 export function TickerTape() {
   const { data } = useSWR<Overview>(keys.overview, () => api.marketOverview(), {
     refreshInterval: 60_000,
   });
-  const items = data?.items ?? [];
+  // The 30 most traded names keep the strip readable with the whole market loaded.
+  const items = [...(data?.items ?? [])]
+    .sort((a, b) => b.quote.price * b.quote.volume - a.quote.price * a.quote.volume)
+    .slice(0, TAPE_SIZE);
   if (!items.length) return <div className="h-8 border-t border-ink-800/80" aria-hidden />;
 
   return (

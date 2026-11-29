@@ -263,6 +263,15 @@ Every setting is an environment variable, documented in [`.env.example`](.env.ex
 2. Send any message to your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` to find your `chat.id`.
 3. Put both values in `.env` and run `docker compose up -d`. `/api/v1/health` will report `"telegram_enabled": true`.
 
+## Power BI report
+
+`powerbi/` holds a Power BI project (PBIP, TMDL + PBIR, so it diffs cleanly in Git) built on the same REST API, with no database credentials:
+
+- **Data:** `/companies`, `/stocks`, `/stocks/{ticker}/history`, `/alerts` and `/market/index` loaded through Power Query `Web.Contents` against an `ApiBase` parameter (default `http://localhost:8000`).
+- **Page "TASI Overview":** KPI row (TASI level and change, advancers/decliners, average score, alert count), score ranking, market table, price vs SMA 20/50 chart and unusual-volume alerts. The company slicer only drives the price chart, so market-wide KPIs stay market-wide.
+
+To open it: start the stack with `docker compose up -d`, open `powerbi/TASI.pbip` in Power BI Desktop, choose **Anonymous** for `localhost:8000` and click **Refresh**.
+
 ## Testing & quality
 
 ```bash

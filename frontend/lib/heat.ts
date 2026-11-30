@@ -1,11 +1,12 @@
-// Diverging colour scale for daily change: coral (down) -> neutral slate -> teal (up).
+// Diverging colour scale for daily change: brick (down) -> stone-600 neutral -> teal (up).
 // Text and arrows always carry the sign too, so colour is never the only cue.
 
 type RGB = [number, number, number];
 
-const NEUTRAL: RGB = [42, 48, 52];
-const UP: RGB = [20, 160, 140];
-const DOWN: RGB = [214, 84, 66];
+// Endpoints keep white tile labels above 4.5:1 at every step of the blend.
+const NEUTRAL: RGB = [111, 107, 99]; // stone-600
+const UP: RGB = [0, 114, 95]; // up
+const DOWN: RGB = [176, 58, 43]; // down
 
 function mix(a: RGB, b: RGB, t: number): RGB {
   return [0, 1, 2].map((i) => Math.round(a[i]! + (b[i]! - a[i]!) * t)) as RGB;

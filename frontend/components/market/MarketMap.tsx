@@ -84,21 +84,21 @@ export function MarketMap() {
       title={
         <span className="flex items-center gap-2">
           <LayoutGrid className="size-4 text-accent" aria-hidden /> Market Map
-          <span lang="ar" className="text-sm font-normal text-ink-400">
+          <span lang="ar" className="text-sm font-normal text-stone-700">
             · خريطة السوق
           </span>
         </span>
       }
       subtitle="Tile size is today's traded value, colour is today's move"
       action={
-        <div className="flex rounded-full border border-ink-700 bg-ink-850 p-0.5 text-xs" role="group" aria-label="Size tiles by">
+        <div className="flex rounded-full border border-stone-300 bg-stone-100 p-0.5 text-xs" role="group" aria-label="Size tiles by">
           {(["value", "volume"] as const).map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => setSizeBy(key)}
               aria-pressed={sizeBy === key}
-              className={`rounded-full px-3 py-1 transition-colors ${sizeBy === key ? "bg-accent text-ink-950" : "text-ink-300 hover:text-ink-100"}`}
+              className={`rounded-full px-3 py-1 transition-colors ${sizeBy === key ? "bg-accent text-stone-50" : "text-stone-800 hover:text-stone-900"}`}
             >
               {key === "value" ? "Value" : "Volume"}
             </button>
@@ -116,11 +116,11 @@ export function MarketMap() {
             return (
               <div
                 key={s.item.en}
-                className="absolute flex items-center gap-1.5 overflow-hidden px-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-300"
+                className="absolute flex items-center gap-1.5 overflow-hidden px-1.5 text-[11px] font-semibold uppercase tracking-wider text-stone-800"
                 style={{ left: body.x, top: body.y, width: body.w, height: HEADER }}
               >
                 <span className="truncate">{s.item.en}</span>
-                <span lang="ar" className="truncate font-normal normal-case tracking-normal text-ink-400">
+                <span lang="ar" className="truncate font-normal normal-case tracking-normal text-stone-700">
                   {s.item.ar}
                 </span>
               </div>
@@ -185,22 +185,22 @@ function MapTooltip({ item, x, y, width }: { item: Analysis; x: number; y: numbe
   const flip = x > width - 230;
   return (
     <div
-      className="pointer-events-none absolute z-20 w-52 rounded-xl border border-ink-600 bg-ink-850/95 p-3 text-xs shadow-2xl backdrop-blur"
+      className="pointer-events-none absolute z-20 w-52 rounded-xl border border-stone-400 bg-stone-100/95 p-3 text-xs shadow-2xl backdrop-blur"
       style={{ left: flip ? x - 220 : x + 14, top: Math.max(0, y - 20) }}
     >
-      <p className="font-display text-sm font-semibold text-ink-100">{item.company.name_en}</p>
-      <p lang="ar" className="text-ink-400">
+      <p className="font-display text-sm font-semibold text-stone-900">{item.company.name_en}</p>
+      <p lang="ar" className="text-stone-700">
         {item.company.name_ar} · {tickerCode(item.company.ticker)}
       </p>
       <dl className="mt-2 grid grid-cols-2 gap-y-1">
-        <dt className="text-ink-400">Price</dt>
-        <dd className="tabular text-right text-ink-100">{formatPrice(item.quote.price)}</dd>
-        <dt className="text-ink-400">Change</dt>
-        <dd className="tabular text-right text-ink-100">{formatPct(item.quote.change_pct)}</dd>
-        <dt className="text-ink-400">Traded value</dt>
-        <dd className="tabular text-right text-ink-100">{formatCompact(item.quote.price * item.quote.volume)}</dd>
-        <dt className="text-ink-400">Score</dt>
-        <dd className="tabular text-right text-ink-100">{item.score.score}/10</dd>
+        <dt className="text-stone-700">Price</dt>
+        <dd className="tabular text-right text-stone-900">{formatPrice(item.quote.price)}</dd>
+        <dt className="text-stone-700">Change</dt>
+        <dd className="tabular text-right text-stone-900">{formatPct(item.quote.change_pct)}</dd>
+        <dt className="text-stone-700">Traded value</dt>
+        <dd className="tabular text-right text-stone-900">{formatCompact(item.quote.price * item.quote.volume)}</dd>
+        <dt className="text-stone-700">Score</dt>
+        <dd className="tabular text-right text-stone-900">{item.score.score}/10</dd>
       </dl>
     </div>
   );
@@ -209,7 +209,7 @@ function MapTooltip({ item, x, y, width }: { item: Analysis; x: number; y: numbe
 function Legend() {
   const stops = [-3, -2, -1, 0, 1, 2, 3];
   return (
-    <div className="mt-3 flex items-center justify-end gap-2 text-[11px] text-ink-400">
+    <div className="mt-3 flex items-center justify-end gap-2 text-[11px] text-stone-700">
       <span>Daily change</span>
       <div className="flex gap-0.5">
         {stops.map((s) => (

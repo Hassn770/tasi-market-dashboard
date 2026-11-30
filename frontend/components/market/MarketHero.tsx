@@ -52,7 +52,7 @@ function IndexPanel({ summary }: { summary?: MarketSummary }) {
     points.length > 1
       ? ((points[points.length - 1]!.value - points[0]!.value) / points[0]!.value) * 100
       : null;
-  const color = (yearChange ?? index?.quote.change_pct ?? 0) >= 0 ? "#2dd4bf" : "#f97362";
+  const color = (yearChange ?? index?.quote.change_pct ?? 0) >= 0 ? "#008571" : "#c2412f";
 
   return (
     <section className="panel animate-rise relative overflow-hidden">
@@ -64,11 +64,11 @@ function IndexPanel({ summary }: { summary?: MarketSummary }) {
           <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 font-semibold uppercase tracking-[0.18em] text-accent">
             Tadawul All Share
           </span>
-          <span lang="ar" className="text-ink-400">
+          <span lang="ar" className="text-stone-700">
             مؤشر السوق الرئيسية ·تاسي
           </span>
           {index && (
-            <span className="ml-auto text-ink-400">Session {formatDate(index.quote.as_of)}</span>
+            <span className="ml-auto text-stone-700">Session {formatDate(index.quote.as_of)}</span>
           )}
         </div>
 
@@ -79,7 +79,7 @@ function IndexPanel({ summary }: { summary?: MarketSummary }) {
           </div>
         ) : index ? (
           <Link href={`/stocks/${encodeURIComponent(INDEX)}`} className="group mt-4 block w-fit">
-            <p className="font-display text-6xl font-bold leading-none tracking-tight text-ink-100 group-hover:text-white sm:text-7xl">
+            <p className="font-display text-6xl font-bold leading-none tracking-tight text-stone-900 group-hover:text-accent sm:text-7xl">
               {formatPrice(index.quote.price)}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -99,19 +99,19 @@ function IndexPanel({ summary }: { summary?: MarketSummary }) {
                 </span>
               </span>
               {isNum(yearChange) && (
-                <span className="text-sm text-ink-400">
+                <span className="text-sm text-stone-700">
                   1Y <span className={yearChange >= 0 ? "text-up" : "text-down"}>{formatPct(yearChange)}</span>
                 </span>
               )}
               {isNum(index.indicators.rsi_14) && (
-                <span className="text-sm text-ink-400">
-                  RSI <span className="tabular text-ink-100">{formatPrice(index.indicators.rsi_14, 1)}</span>
+                <span className="text-sm text-stone-700">
+                  RSI <span className="tabular text-stone-900">{formatPrice(index.indicators.rsi_14, 1)}</span>
                 </span>
               )}
             </div>
           </Link>
         ) : (
-          <p className="mt-6 text-sm text-ink-400">Index data is not available right now.</p>
+          <p className="mt-6 text-sm text-stone-700">Index data is not available right now.</p>
         )}
       </div>
 
@@ -119,7 +119,7 @@ function IndexPanel({ summary }: { summary?: MarketSummary }) {
         {points.length > 1 ? (
           <AreaSpark points={points} color={color} height={150} label="TASI closing level, last 12 months" />
         ) : (
-          <div className="mx-4 mb-4 grid h-[110px] place-items-center rounded-xl border border-dashed border-ink-700 text-xs text-ink-400">
+          <div className="mx-4 mb-4 grid h-[110px] place-items-center rounded-xl border border-dashed border-stone-300 text-xs text-stone-700">
             The index chart fills in as daily history accumulates.
           </div>
         )}
@@ -151,25 +151,25 @@ function PulsePanel({ summary, overview }: { summary?: MarketSummary; overview?:
           <Skeleton className="size-[92px] rounded-full" />
         )}
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-ink-400">Market pulse</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-stone-700">Market pulse</p>
           <p className="font-display mt-1 text-3xl font-bold">{mood || "…"}</p>
-          <p lang="ar" className="text-sm text-sand">
+          <p lang="ar" className="text-sm text-accent">
             مزاج السوق: {moodAr}
           </p>
-          <p className="mt-1 text-xs text-ink-400">Average opportunity score of {items.length || "…"} stocks</p>
+          <p className="mt-1 text-xs text-stone-700">Average opportunity score of {items.length || "…"} stocks</p>
         </div>
       </div>
 
       <div>
         <div className="mb-2 flex justify-between text-xs">
           <span className="text-up">▲ {adv} advancing</span>
-          <span className="text-ink-400">{flat} flat</span>
+          <span className="text-stone-700">{flat} flat</span>
           <span className="text-down">{dec} declining ▼</span>
         </div>
         <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={`${adv} advancing, ${flat} flat, ${dec} declining`}>
-          <span className="rounded-l-full bg-up" style={{ width: `${(adv / total) * 100}%` }} />
-          <span className="bg-ink-600" style={{ width: `${(flat / total) * 100}%` }} />
-          <span className="rounded-r-full bg-down" style={{ width: `${(dec / total) * 100}%` }} />
+          <span className="rounded-l-full bg-up-mark" style={{ width: `${(adv / total) * 100}%` }} />
+          <span className="bg-stone-400" style={{ width: `${(flat / total) * 100}%` }} />
+          <span className="rounded-r-full bg-down-mark" style={{ width: `${(dec / total) * 100}%` }} />
         </div>
       </div>
 
@@ -206,20 +206,20 @@ function MoverRow({
     <li>
       <Link
         href={`/stocks/${encodeURIComponent(mover.company.ticker)}`}
-        className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-ink-800"
+        className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-stone-200"
       >
         <span
           className={clsx(
             "h-8 w-1 rounded-full",
-            tone === "up" && "bg-up",
-            tone === "down" && "bg-down",
+            tone === "up" && "bg-up-mark",
+            tone === "down" && "bg-down-mark",
             tone === "accent" && "bg-accent",
           )}
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] uppercase tracking-wider text-ink-400">{label}</p>
+          <p className="text-[11px] uppercase tracking-wider text-stone-700">{label}</p>
           <p className="truncate text-sm font-semibold">
-            {mover.company.name_en} <span className="tabular text-xs font-normal text-ink-400">{tickerCode(mover.company.ticker)}</span>
+            {mover.company.name_en} <span className="tabular text-xs font-normal text-stone-700">{tickerCode(mover.company.ticker)}</span>
           </p>
         </div>
         <span

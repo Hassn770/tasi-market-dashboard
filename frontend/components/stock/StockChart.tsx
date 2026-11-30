@@ -146,8 +146,8 @@ export function StockChart({ points, showSma20, showSma50 }: StockChartProps) {
     <div className="relative h-[34rem] w-full">
       <div ref={containerRef} className="absolute inset-0" />
       {legend && (
-        <div className="tabular pointer-events-none absolute left-2 top-1 z-10 flex flex-wrap gap-x-3 text-[11px] text-ink-300">
-          <span className="text-ink-400">{legend.date}</span>
+        <div className="tabular pointer-events-none absolute left-2 top-1 z-10 flex flex-wrap gap-x-3 text-[11px] text-stone-800">
+          <span className="text-stone-700">{legend.date}</span>
           <span>O {formatPrice(legend.open)}</span>
           <span>H {formatPrice(legend.high)}</span>
           <span>L {formatPrice(legend.low)}</span>

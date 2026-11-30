@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090a09",
+  themeColor: "#dad6cd",
   colorScheme: "dark",
 };
 
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <Navbar />
           <main className="mx-auto w-full max-w-[1600px] px-4 pb-16 pt-6 sm:px-6">{children}</main>
-          <footer className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 border-t border-ink-800 px-6 py-6 text-xs text-ink-400">
+          <footer className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 border-t border-stone-200 px-6 py-6 text-xs text-stone-700">
             <span>Data from Yahoo Finance (may be delayed). Educational project, not investment advice.</span>
             <span lang="ar">صُنع للسوق السعودي ✦ تاسي</span>
           </footer>

@@ -10,11 +10,11 @@ import type { Fundamentals } from "@/lib/types";
 
 function Stat({ label, labelAr, value }: { label: string; labelAr: string; value: string }) {
   return (
-    <div className="rounded-lg bg-ink-850 px-3 py-2.5">
-      <dt className="text-[11px] text-ink-400">
+    <div className="rounded-lg bg-stone-100 px-3 py-2.5">
+      <dt className="text-[11px] text-stone-700">
         {label} <span lang="ar">· {labelAr}</span>
       </dt>
-      <dd className="tabular mt-0.5 text-sm font-semibold text-ink-100">{value}</dd>
+      <dd className="tabular mt-0.5 text-sm font-semibold text-stone-900">{value}</dd>
     </div>
   );
 }
@@ -47,12 +47,12 @@ export function FundamentalsCard({ f, price, isIndex }: { f: Fundamentals; price
           <div className="mt-4">
             <div className="relative h-1.5 rounded-full bg-gradient-to-r from-down/60 via-accent/60 to-up/60">
               <span
-                className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink-950 bg-ink-100"
+                className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-stone-50 bg-stone-900"
                 style={{ left: `${Math.min(100, Math.max(0, position))}%` }}
                 aria-hidden
               />
             </div>
-            <div className="tabular mt-1.5 flex justify-between text-[11px] text-ink-400">
+            <div className="tabular mt-1.5 flex justify-between text-[11px] text-stone-700">
               <span>{formatPrice(low)}</span>
               <span>
                 {formatPct(f.pct_from_52w_high)} from high
@@ -62,7 +62,7 @@ export function FundamentalsCard({ f, price, isIndex }: { f: Fundamentals; price
           </div>
         )}
         {!isIndex && f.market_cap === null && f.pe_ratio === null && (
-          <p className="mt-3 text-[11px] text-ink-400">
+          <p className="mt-3 text-[11px] text-stone-700">
             Valuation data is temporarily unavailable from the provider.
           </p>
         )}

@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import { SWRConfig } from "swr";
 
+import { WakeProvider } from "@/lib/wake";
+
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <SWRConfig
@@ -14,7 +16,7 @@ export function Providers({ children }: { children: ReactNode }) {
         keepPreviousData: true,
       }}
     >
-      {children}
+      <WakeProvider>{children}</WakeProvider>
     </SWRConfig>
   );
 }

@@ -1,4 +1,8 @@
-import { RefreshCw, TriangleAlert } from "lucide-react";
+"use client";
+
+import { LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
+
+import { useServerStarting } from "@/lib/wake";
 
 interface ErrorStateProps {
   message: string;
@@ -6,6 +10,18 @@ interface ErrorStateProps {
 }
 
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
+  // While the free API instance boots, failures are expected: show progress, not an error.
+  if (useServerStarting()) {
+    return (
+      <div
+        role="status"
+        className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm text-stone-700"
+      >
+        <LoaderCircle className="size-6 animate-spin text-accent" aria-hidden />
+        <p className="max-w-md">Loading market data…</p>
+      </div>
+    );
+  }
   return (
     <div
       role="alert"

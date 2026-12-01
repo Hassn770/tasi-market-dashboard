@@ -18,10 +18,10 @@ export function Card({ children, className, title, subtitle, action }: CardProps
       )}
     >
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-ink-700/70 px-5 py-4">
+        <header className="flex items-center justify-between gap-3 border-b border-stone-300/70 px-5 py-4">
           <div className="min-w-0">
-            {title && <h2 className="font-display text-base font-semibold text-ink-100">{title}</h2>}
-            {subtitle && <p className="text-xs text-ink-400">{subtitle}</p>}
+            {title && <h2 className="font-display text-base font-semibold text-stone-900">{title}</h2>}
+            {subtitle && <p className="text-xs text-stone-700">{subtitle}</p>}
           </div>
           {action}
         </header>

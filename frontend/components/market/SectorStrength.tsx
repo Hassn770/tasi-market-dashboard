@@ -29,7 +29,7 @@ export function SectorStrength() {
       title={
         <span className="flex items-center gap-2">
           <Layers className="size-4 text-accent" aria-hidden /> Sector Strength
-          <span lang="ar" className="text-sm font-normal text-ink-400">
+          <span lang="ar" className="text-sm font-normal text-stone-700">
             · أداء القطاعات
           </span>
         </span>
@@ -41,13 +41,13 @@ export function SectorStrength() {
           const width = (Math.abs(r.avg) / maxAbs) * 50;
           return (
             <li key={r.en} className="grid grid-cols-[7.5rem_1fr_3.5rem] items-center gap-3 text-xs">
-              <span className="truncate text-ink-300" title={`${r.en} / ${r.ar}`}>
+              <span className="truncate text-stone-800" title={`${r.en} / ${r.ar}`}>
                 {r.en}
               </span>
-              <span className="relative h-2 rounded-full bg-ink-800" aria-hidden>
-                <span className="absolute inset-y-[-3px] left-1/2 w-px bg-ink-600" />
+              <span className="relative h-2 rounded-full bg-stone-200" aria-hidden>
+                <span className="absolute inset-y-[-3px] left-1/2 w-px bg-stone-400" />
                 <span
-                  className={`absolute inset-y-0 rounded-full ${r.avg >= 0 ? "bg-up" : "bg-down"}`}
+                  className={`absolute inset-y-0 rounded-full ${r.avg >= 0 ? "bg-up-mark" : "bg-down-mark"}`}
                   style={r.avg >= 0 ? { left: "50%", width: `${width}%` } : { right: "50%", width: `${width}%` }}
                 />
               </span>

@@ -73,7 +73,7 @@ export function AlertsFeed({ ticker, limit = 30, defaultFilter = "volume_spike",
       title={
         <span className="inline-flex items-center gap-2">
           <Bell className="size-4 text-accent" aria-hidden />
-          Liquidity Alerts <span lang="ar" className="font-normal text-ink-400">· تنبيهات السيولة</span>
+          Liquidity Alerts <span lang="ar" className="font-normal text-stone-700">· تنبيهات السيولة</span>
         </span>
       }
       subtitle="Volume ≥ 2.0x the 30-day average, crossovers and RSI extremes"
@@ -82,14 +82,14 @@ export function AlertsFeed({ ticker, limit = 30, defaultFilter = "volume_spike",
           type="button"
           onClick={runScan}
           disabled={scanning}
-          className="inline-flex items-center gap-1.5 rounded-md border border-ink-600 px-2 py-1 text-xs text-ink-300 hover:bg-ink-800 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-md border border-stone-400 px-2 py-1 text-xs text-stone-800 hover:bg-stone-200 disabled:opacity-60"
         >
           <RefreshCw className={clsx("size-3.5", scanning && "animate-spin")} aria-hidden />
           Scan
         </button>
       }
     >
-      <div className="flex items-center gap-1 border-b border-ink-700 px-3 py-2" role="tablist">
+      <div className="flex items-center gap-1 border-b border-stone-300 px-3 py-2" role="tablist">
         {(["volume_spike", "all"] as const).map((f) => (
           <button
             key={f}
@@ -99,13 +99,13 @@ export function AlertsFeed({ ticker, limit = 30, defaultFilter = "volume_spike",
             onClick={() => setFilter(f)}
             className={clsx(
               "rounded-md px-2.5 py-1 text-xs font-medium",
-              filter === f ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:text-ink-100",
+              filter === f ? "bg-stone-200 text-stone-900" : "text-stone-700 hover:text-stone-900",
             )}
           >
             {f === "all" ? "All signals" : "Volume spikes"}
           </button>
         ))}
-        {scanMessage && <span className="ml-auto text-[11px] text-ink-400">{scanMessage}</span>}
+        {scanMessage && <span className="ml-auto text-[11px] text-stone-700">{scanMessage}</span>}
       </div>
 
       {error && !data ? (
@@ -117,11 +117,11 @@ export function AlertsFeed({ ticker, limit = 30, defaultFilter = "volume_spike",
           ))}
         </div>
       ) : data && data.length === 0 ? (
-        <p className="px-4 py-10 text-center text-sm text-ink-400">
+        <p className="px-4 py-10 text-center text-sm text-stone-700">
           No alerts yet. The scanner runs every 15 minutes.
         </p>
       ) : (
-        <ul className="max-h-[38rem] divide-y divide-ink-800 overflow-y-auto">
+        <ul className="max-h-[38rem] divide-y divide-stone-200 overflow-y-auto">
           {data?.map((alert) => {
             const meta = META[alert.alert_type];
             const Icon = meta.icon;
@@ -138,7 +138,7 @@ export function AlertsFeed({ ticker, limit = 30, defaultFilter = "volume_spike",
                       className="truncate text-sm font-semibold hover:text-accent"
                     >
                       {company?.name_en ?? alert.ticker}{" "}
-                      <span className="tabular text-xs font-normal text-ink-400">
+                      <span className="tabular text-xs font-normal text-stone-700">
                         {tickerCode(alert.ticker)}
                       </span>
                     </Link>
@@ -154,12 +154,12 @@ export function AlertsFeed({ ticker, limit = 30, defaultFilter = "volume_spike",
                     )}
                   </div>
                   {company && (
-                    <p lang="ar" className="text-xs text-ink-400">
+                    <p lang="ar" className="text-xs text-stone-700">
                       {company.name_ar}
                     </p>
                   )}
-                  <p className="mt-1 text-xs leading-relaxed text-ink-300">{alert.message}</p>
-                  <p className="mt-1 text-[11px] text-ink-400">
+                  <p className="mt-1 text-xs leading-relaxed text-stone-800">{alert.message}</p>
+                  <p className="mt-1 text-[11px] text-stone-700">
                     {meta.label} · Session {formatDate(alert.trade_date)}
                     {now && <> · {formatRelativeTime(alert.created_at, now)}</>}
                   </p>

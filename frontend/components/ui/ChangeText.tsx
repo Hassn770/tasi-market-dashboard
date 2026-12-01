@@ -11,7 +11,7 @@ interface ChangeTextProps {
 }
 
 export function changeColor(value: number | null | undefined): string {
-  if (!isNum(value) || value === 0) return "text-ink-300";
+  if (!isNum(value) || value === 0) return "text-stone-800";
   return value > 0 ? "text-up" : "text-down";
 }
 

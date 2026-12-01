@@ -8,7 +8,7 @@ export default function Loading() {
           <Skeleton key={i} className="h-36 rounded-xl" />
         ))}
       </div>
-      <div className="rounded-xl border border-ink-700 bg-ink-900">
+      <div className="rounded-xl border border-stone-300 bg-stone-50">
         <TableSkeleton />
       </div>
     </div>

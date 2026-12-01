@@ -48,11 +48,11 @@ const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
 ];
 
 function rsiClass(rsi: number | null): string {
-  if (!isNum(rsi)) return "text-ink-400";
+  if (!isNum(rsi)) return "text-stone-700";
   if (rsi >= 70) return "text-down";
   if (rsi <= 30) return "text-info";
   if (rsi >= 50) return "text-up";
-  return "text-ink-300";
+  return "text-stone-800";
 }
 
 function TrendChips({ item }: { item: Analysis }) {
@@ -63,7 +63,7 @@ function TrendChips({ item }: { item: Analysis }) {
       className={clsx(
         "inline-flex items-center gap-0.5 rounded-full border px-1.5 py-px text-[10px] font-semibold",
         above === null
-          ? "border-ink-700 text-ink-400"
+          ? "border-stone-300 text-stone-700"
           : above
             ? "border-up/30 bg-up/10 text-up"
             : "border-down/30 bg-down/10 text-down",
@@ -87,11 +87,11 @@ function RsiMeter({ rsi }: { rsi: number | null }) {
   return (
     <div className="ml-auto w-16">
       <div className={clsx("tabular text-right", rsiClass(rsi))}>{formatPrice(rsi, 1)}</div>
-      <div className="relative mt-1 h-1 rounded-full bg-ink-700" aria-hidden>
-        <span className="absolute inset-y-0 left-[30%] right-[30%] bg-ink-600" />
+      <div className="relative mt-1 h-1 rounded-full bg-stone-300" aria-hidden>
+        <span className="absolute inset-y-0 left-[30%] right-[30%] bg-stone-400" />
         {isNum(rsi) && (
           <span
-            className="absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink-100 ring-2 ring-ink-900"
+            className="absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-stone-900 ring-2 ring-stone-50"
             style={{ left: `${Math.min(100, Math.max(0, rsi))}%` }}
           />
         )}
@@ -122,8 +122,8 @@ function SortHeader({ k, label, className, sortKey, sortDir, onSort }: SortHeade
         type="button"
         onClick={() => onSort(k)}
         className={clsx(
-          "inline-flex items-center gap-1 hover:text-ink-100",
-          active ? "text-accent" : "text-ink-400",
+          "inline-flex items-center gap-1 hover:text-stone-900",
+          active ? "text-accent" : "text-stone-700",
         )}
       >
         {label}
@@ -172,15 +172,15 @@ export function StocksTable() {
     <Card
       title={
         <span>
-          Stocks <span lang="ar" className="font-normal text-ink-400">· الأسهم</span>
+          Stocks <span lang="ar" className="font-normal text-stone-700">· الأسهم</span>
         </span>
       }
       subtitle={data ? `${rows.length} of ${data.count} stocks · auto-refresh every minute` : undefined}
     >
-      <div className="flex flex-wrap items-center gap-2 border-b border-ink-700 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-stone-300 px-4 py-3">
         <label className="relative min-w-[14rem] flex-1">
           <span className="sr-only">Search stocks</span>
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-400" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-stone-700" />
           <input
             value={query}
             onChange={(e) => {
@@ -188,7 +188,7 @@ export function StocksTable() {
               setPage(0);
             }}
             placeholder="Search ticker, name or الاسم…"
-            className="w-full rounded-md border border-ink-700 bg-ink-850 py-1.5 pl-8 pr-8 text-sm placeholder:text-ink-400 focus:border-accent/60 focus:outline-none"
+            className="w-full rounded-md border border-stone-300 bg-stone-100 py-1.5 pl-8 pr-8 text-sm placeholder:text-stone-700 focus:border-accent/60 focus:outline-none"
           />
           {query && (
             <button
@@ -197,7 +197,7 @@ export function StocksTable() {
                 setQuery("");
                 setPage(0);
               }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-100"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-700 hover:text-stone-900"
               aria-label="Clear search"
             >
               <X className="size-3.5" />
@@ -212,7 +212,7 @@ export function StocksTable() {
               setSector(e.target.value);
               setPage(0);
             }}
-            className="rounded-md border border-ink-700 bg-ink-850 py-1.5 pl-2 pr-7 text-sm focus:border-accent/60 focus:outline-none"
+            className="rounded-md border border-stone-300 bg-stone-100 py-1.5 pl-2 pr-7 text-sm focus:border-accent/60 focus:outline-none"
           >
             <option value={ALL_SECTORS}>All sectors · كل القطاعات</option>
             {sectors.map((s) => (
@@ -233,12 +233,12 @@ export function StocksTable() {
             "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm",
             watchlistOnly
               ? "border-accent/50 bg-accent/10 text-accent"
-              : "border-ink-700 text-ink-300 hover:bg-ink-800",
+              : "border-stone-300 text-stone-800 hover:bg-stone-200",
           )}
         >
           <Star className={clsx("size-3.5", watchlistOnly && "fill-current")} aria-hidden />
           Watchlist
-          <span className="tabular rounded bg-ink-800 px-1 text-[11px] text-ink-300">{watchCount}</span>
+          <span className="tabular rounded bg-stone-200 px-1 text-[11px] text-stone-800">{watchCount}</span>
         </button>
       </div>
 
@@ -258,7 +258,7 @@ export function StocksTable() {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="border-b border-ink-700 text-left text-xs uppercase tracking-wider">
+            <thead className="border-b border-stone-300 text-left text-xs uppercase tracking-wider">
               <tr>
                 <th scope="col" className="w-10 px-3 py-2.5">
                   <span className="sr-only">Watchlist</span>
@@ -267,18 +267,18 @@ export function StocksTable() {
                 {COLUMNS.map((c) => (
                   <SortHeader key={c.key} k={c.key} label={c.label} className={c.className} {...sortProps} />
                 ))}
-                <th scope="col" className="hidden px-3 py-2.5 font-medium text-ink-400 lg:table-cell">
+                <th scope="col" className="hidden px-3 py-2.5 font-medium text-stone-700 lg:table-cell">
                   Trend
                 </th>
                 <SortHeader k="score" label="Score" className="text-center" {...sortProps} />
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-800">
+            <tbody className="divide-y divide-stone-200">
               {pageRows.map((item) => {
                 const { company, quote, indicators, score } = item;
                 const spike = isNum(indicators.volume_ratio) && indicators.volume_ratio >= 2;
                 return (
-                  <tr key={company.ticker} className="group transition hover:bg-ink-850">
+                  <tr key={company.ticker} className="group transition hover:bg-stone-100">
                     <td className="px-3 py-2.5">
                       <WatchlistStar
                         active={company.is_watchlist}
@@ -311,7 +311,7 @@ export function StocksTable() {
                       <div
                         className={clsx(
                           "tabular text-[11px]",
-                          spike ? "font-semibold text-accent" : "text-ink-400",
+                          spike ? "font-semibold text-accent" : "text-stone-700",
                         )}
                         title="Volume vs 30-day average"
                       >
@@ -340,7 +340,7 @@ export function StocksTable() {
               })}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-sm text-ink-400">
+                  <td colSpan={8} className="px-4 py-10 text-center text-sm text-stone-700">
                     {watchlistOnly && watchCount === 0
                       ? "Your watchlist is empty. Tap ☆ on any stock to add it."
                       : "No stocks match your filters."}
@@ -352,7 +352,7 @@ export function StocksTable() {
           {pageCount > 1 && (
             <nav
               aria-label="Stocks pages"
-              className="flex items-center justify-between gap-3 border-t border-ink-800 px-4 py-2.5 text-xs text-ink-400"
+              className="flex items-center justify-between gap-3 border-t border-stone-200 px-4 py-2.5 text-xs text-stone-700"
             >
               <span className="tabular">
                 {currentPage * PAGE_SIZE + 1}–{Math.min((currentPage + 1) * PAGE_SIZE, rows.length)} of{" "}
@@ -363,19 +363,19 @@ export function StocksTable() {
                   type="button"
                   onClick={() => setPage(currentPage - 1)}
                   disabled={currentPage === 0}
-                  className="inline-flex items-center rounded-md border border-ink-700 px-2 py-1 hover:bg-ink-800 disabled:opacity-40"
+                  className="inline-flex items-center rounded-md border border-stone-300 px-2 py-1 hover:bg-stone-200 disabled:opacity-40"
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="size-3.5" aria-hidden />
                 </button>
-                <span className="tabular px-2 text-ink-300">
+                <span className="tabular px-2 text-stone-800">
                   {currentPage + 1} / {pageCount}
                 </span>
                 <button
                   type="button"
                   onClick={() => setPage(currentPage + 1)}
                   disabled={currentPage >= pageCount - 1}
-                  className="inline-flex items-center rounded-md border border-ink-700 px-2 py-1 hover:bg-ink-800 disabled:opacity-40"
+                  className="inline-flex items-center rounded-md border border-stone-300 px-2 py-1 hover:bg-stone-200 disabled:opacity-40"
                   aria-label="Next page"
                 >
                   <ChevronRight className="size-3.5" aria-hidden />
@@ -384,7 +384,7 @@ export function StocksTable() {
             </nav>
           )}
           {data && data.unavailable.length > 0 && (
-            <p className="border-t border-ink-800 px-4 py-2 text-xs text-ink-400">
+            <p className="border-t border-stone-200 px-4 py-2 text-xs text-stone-700">
               Data temporarily unavailable for {data.unavailable.length} stock
               {data.unavailable.length === 1 ? "" : "s"}: {data.unavailable.slice(0, 12).join(", ")}
               {data.unavailable.length > 12 ? "…" : ""}

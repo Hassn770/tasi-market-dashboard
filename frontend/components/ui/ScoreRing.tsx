@@ -3,11 +3,11 @@ import clsx from "clsx";
 import { scoreTone, type ScoreTone } from "@/lib/stocks";
 
 const toneColor: Record<ScoreTone, string> = {
-  strong: "#2dd4bf",
-  positive: "#7dd3a8",
-  neutral: "#e8b04b",
-  weak: "#f2a36b",
-  "very-weak": "#f97362",
+  strong: "#00725f",
+  positive: "#3f8a4f",
+  neutral: "#8a5a0c",
+  weak: "#b8692a",
+  "very-weak": "#b03a2b",
 };
 
 interface ScoreRingProps {
@@ -32,7 +32,7 @@ export function ScoreRing({ score, size = 40, stroke = 3.5, className, showMax =
       aria-label={`Opportunity score ${score} out of 10`}
     >
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(39 36 29 / 0.1)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -50,7 +50,7 @@ export function ScoreRing({ score, size = 40, stroke = 3.5, className, showMax =
         style={{ fontSize: size * 0.36, color }}
       >
         {score}
-        {showMax && <span className="text-[0.45em] font-medium text-ink-400">/10</span>}
+        {showMax && <span className="text-[0.45em] font-medium text-stone-700">/10</span>}
       </span>
     </span>
   );

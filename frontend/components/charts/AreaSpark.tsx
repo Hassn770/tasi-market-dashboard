@@ -77,7 +77,7 @@ export function AreaSpark({ points, height = 140, color, label }: AreaSparkProps
             x2={geometry.x(hover)}
             y1="0"
             y2={height}
-            stroke="rgb(239 238 230 / 0.35)"
+            stroke="rgb(39 36 29 / 0.3)"
             strokeDasharray="3 3"
             vectorEffect="non-scaling-stroke"
           />
@@ -86,7 +86,7 @@ export function AreaSpark({ points, height = 140, color, label }: AreaSparkProps
       {active && (
         <>
           <span
-            className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-ink-950"
+            className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-stone-50"
             style={{
               left: `${leftPct}%`,
               top: geometry.y(active.value),
@@ -94,11 +94,11 @@ export function AreaSpark({ points, height = 140, color, label }: AreaSparkProps
             }}
           />
           <div
-            className="pointer-events-none absolute -top-2 z-10 -translate-y-full rounded-lg border border-ink-600 bg-ink-850/95 px-2.5 py-1.5 text-xs shadow-xl backdrop-blur"
+            className="pointer-events-none absolute -top-2 z-10 -translate-y-full rounded-lg border border-stone-400 bg-stone-100/95 px-2.5 py-1.5 text-xs shadow-xl backdrop-blur"
             style={{ left: `clamp(0px, calc(${leftPct}% - 60px), calc(100% - 130px))` }}
           >
-            <p className="text-ink-400">{formatDate(active.date)}</p>
-            <p className="tabular font-semibold text-ink-100">{formatPrice(active.value)}</p>
+            <p className="text-stone-700">{formatDate(active.date)}</p>
+            <p className="tabular font-semibold text-stone-900">{formatPrice(active.value)}</p>
           </div>
         </>
       )}

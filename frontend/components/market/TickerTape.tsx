@@ -19,12 +19,12 @@ export function TickerTape() {
   const items = [...(data?.items ?? [])]
     .sort((a, b) => b.quote.price * b.quote.volume - a.quote.price * a.quote.volume)
     .slice(0, TAPE_SIZE);
-  if (!items.length) return <div className="h-8 border-t border-ink-800/80" aria-hidden />;
+  if (!items.length) return <div className="h-8 border-t border-stone-200/80" aria-hidden />;
 
   return (
-    <div className="relative h-8 overflow-hidden border-t border-ink-800/80 text-xs" aria-label="Live quotes">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-ink-950 to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-ink-950 to-transparent" />
+    <div className="relative h-8 overflow-hidden border-t border-stone-200/80 text-xs" aria-label="Live quotes">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-stone-200 to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-stone-200 to-transparent" />
       <div className="marquee-track flex h-full w-max animate-marquee items-center">
         {[0, 1].map((copy) => (
           <ul key={copy} className="flex items-center" aria-hidden={copy === 1}>
@@ -46,14 +46,14 @@ function TapeItem({ item }: { item: Analysis }) {
         href={`/stocks/${encodeURIComponent(item.company.ticker)}`}
         className="flex items-center gap-2 px-4 hover:text-accent"
       >
-        <span className="font-semibold text-ink-100">{item.company.name_en}</span>
-        <span className="tabular text-ink-400">{tickerCode(item.company.ticker)}</span>
-        <span className="tabular text-ink-300">{formatPrice(item.quote.price)}</span>
+        <span className="font-semibold text-stone-900">{item.company.name_en}</span>
+        <span className="tabular text-stone-700">{tickerCode(item.company.ticker)}</span>
+        <span className="tabular text-stone-800">{formatPrice(item.quote.price)}</span>
         <span className={`tabular ${changeColor(pct)}`}>
           {isNum(pct) && pct > 0 ? "▲" : isNum(pct) && pct < 0 ? "▼" : "•"} {formatPct(pct)}
         </span>
       </Link>
-      <span className="text-ink-600" aria-hidden>
+      <span className="text-stone-500" aria-hidden>
         ✦
       </span>
     </li>

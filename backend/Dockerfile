@@ -30,7 +30,7 @@ USER appuser
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:%s/api/v1/health' % __import__('os').environ.get('PORT','8000'), timeout=4).status == 200 else 1)"
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:%s/api/v1/ping' % __import__('os').environ.get('PORT','8000'), timeout=4).status == 200 else 1)"
 
 # PORT is set by hosts such as Render; locally it defaults to 8000.
 ENV PORT=8000

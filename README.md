@@ -14,7 +14,7 @@ alerts**. Everything is shown in a bilingual (Arabic/English), warm Stone-palett
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-126%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-129%20passing-brightgreen)
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -35,7 +35,7 @@ alerts**. Everything is shown in a bilingual (Arabic/English), warm Stone-palett
 | **Alert engine** | Volume spikes (≥ 2x the 30D average), Golden/Death Cross, RSI overbought/oversold. Idempotent per ticker, type and session, with optional Telegram push |
 | **"Najd Stone" dashboard** | Next.js App Router + TypeScript + Tailwind with its own visual identity (Stone neutral scale with `--stone-200` as the surface, desert-gold accent, Najdi star pattern, colour-blind-checked teal/brick for gains and losses, all text at WCAG AA contrast): scrolling quote tape, index hero with an interactive 12-month area chart, market-pulse gauge and breadth bar, a sector-grouped market heat map built on a hand-written squarified treemap, top setups with score reasons, sector strength bars, sortable/filterable stocks table with RSI meters, optimistic watchlist, alerts feed, candlestick chart with SMA overlays, volume and a synchronised RSI pane |
 | **Zero-setup local mode** | PostgreSQL unreachable or not configured → automatic SQLite fallback |
-| **Quality** | 90 pytest + 36 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
+| **Quality** | 93 pytest + 36 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
 
 ## System architecture
 
@@ -213,6 +213,7 @@ Full interactive docs live at `/docs`.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
+| GET | `/ping` | Liveness only, touches no database or cache (used by health checks and keep-alive) |
 | GET | `/health` | DB backend, Redis status, market open/closed, current cache TTL, rate-limit state |
 | GET | `/market/summary` | TASI index, market status, top gainer/loser, most active, advancers/decliners |
 | GET | `/market/overview?watchlist=` | Every stock analysed and sorted by score, plus unavailable tickers |
@@ -274,6 +275,19 @@ and the Tadawul sector classification, compiled from public company listings, so
   built from one bulk query, computed once, cached, and served gzipped (about 340 KB raw).
 - **Load test** (254 stocks, one year each, local): batch sync 6 s, cold overview 2 s, warm overview
   under 5 ms, 164 MB peak memory.
+
+### Running on free tiers
+
+The live demo runs on Render Free (API and Redis), Neon Free (PostgreSQL) and Vercel Hobby.
+A few choices keep it inside those limits:
+
+- **Keep-alive.** A GitHub Actions cron ([`keep-alive.yml`](.github/workflows/keep-alive.yml))
+  pings `/api/v1/ping` every 10 minutes from 07:00 to 23:59 Riyadh time, so the API is warm
+  during the day without spending all of Render's 750 free monthly hours. Overnight it sleeps,
+  and the first visit then shows a "server is starting" banner for about a minute.
+- **Let the database sleep.** Platform health checks hit `/ping`, which never touches the
+  database. Outside market hours the refresher skips recomputing once the cache is warm, so
+  Neon can scale to zero instead of waking every 15 minutes.
 
 ## Configuration
 

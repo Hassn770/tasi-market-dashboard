@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_Arabic, JetBrains_Mono, Manrope, Space_Grotesk } from "ne
 import type { ReactNode } from "react";
 
 import { Navbar } from "@/components/layout/Navbar";
+import { WakeBanner } from "@/components/layout/WakeBanner";
 
 import "./globals.css";
 import { Providers } from "./providers";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="min-h-screen">
         <Providers>
+          <WakeBanner />
           <Navbar />
           <main className="mx-auto w-full max-w-[1600px] px-4 pb-16 pt-6 sm:px-6">{children}</main>
           <footer className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 border-t border-stone-200 px-6 py-6 text-xs text-stone-700">

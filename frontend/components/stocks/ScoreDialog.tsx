@@ -32,7 +32,7 @@ export function ScoreDialog({ analysis, onClose }: ScoreDialogProps) {
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-ink-600 bg-ink-900 p-0 text-ink-100 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-stone-400 bg-stone-50 p-0 text-stone-900 shadow-2xl backdrop:bg-stone-900/40 backdrop:backdrop-blur-sm"
       aria-labelledby="score-dialog-title"
     >
       {analysis && (
@@ -42,19 +42,19 @@ export function ScoreDialog({ analysis, onClose }: ScoreDialogProps) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md p-1 text-ink-400 hover:bg-ink-800 hover:text-ink-100"
+              className="rounded-md p-1 text-stone-700 hover:bg-stone-200 hover:text-stone-900"
               aria-label="Close"
             >
               <X className="size-4" />
             </button>
           </div>
-          <div className="mt-4 flex items-center gap-4 rounded-lg bg-ink-850 p-3">
+          <div className="mt-4 flex items-center gap-4 rounded-lg bg-stone-100 p-3">
             <ScoreBadge score={analysis.score.score} size="lg" />
             <div>
               <p id="score-dialog-title" className="text-lg font-semibold">
                 {analysis.score.rating}
               </p>
-              <p className="text-xs text-ink-400">
+              <p className="text-xs text-stone-700">
                 {analysis.score.raw_points.toFixed(1)} of 10 points · Opportunity Score
               </p>
             </div>

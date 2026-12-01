@@ -6,7 +6,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function TableSkeleton({ rows = 10 }: { rows?: number }) {
   return (
-    <div className="divide-y divide-ink-800" role="status" aria-label="Loading stocks">
+    <div className="divide-y divide-stone-200" role="status" aria-label="Loading stocks">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 px-4 py-3">
           <Skeleton className="h-4 w-4" />

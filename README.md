@@ -3,7 +3,7 @@
 A full-stack analytics platform for the Saudi Exchange (Tadawul All Share Index, **TASI**).
 It pulls daily market data for every company on the Tadawul Main Market (254 stocks), computes technical indicators, ranks every
 stock with a transparent **1-10 Opportunity Score**, and raises **unusual-volume, crossover and RSI
-alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financial-terminal dashboard.
+alerts**. Everything is shown in a bilingual (Arabic/English), warm Stone-palette financial dashboard.
 
 ![CI](https://github.com/Hassn770/tasi-market-dashboard/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
@@ -33,7 +33,7 @@ alerts**. Everything is shown in a bilingual (Arabic/English), dark-mode financi
 | **Market-aware Redis caching** | 5-minute TTL during Tadawul hours (Sun-Thu 10:00-15:00 AST), 1 hour off-hours, 6 hours for fundamentals. A Redis outage degrades to cache misses, never to errors |
 | **Resilient data pipeline** | yfinance → PostgreSQL → Redis. When Yahoo fails or rate-limits, the API serves stored history and pauses live calls for a cool-down |
 | **Alert engine** | Volume spikes (≥ 2x the 30D average), Golden/Death Cross, RSI overbought/oversold. Idempotent per ticker, type and session, with optional Telegram push |
-| **"Najd Night" dashboard** | Next.js App Router + TypeScript + Tailwind with its own visual identity (sand-gold accent, Najdi star pattern, colour-blind-checked teal/coral for gains and losses): scrolling quote tape, index hero with an interactive 12-month area chart, market-pulse gauge and breadth bar, a sector-grouped market heat map built on a hand-written squarified treemap, top setups with score reasons, sector strength bars, sortable/filterable stocks table with RSI meters, optimistic watchlist, alerts feed, candlestick chart with SMA overlays, volume and a synchronised RSI pane |
+| **"Najd Stone" dashboard** | Next.js App Router + TypeScript + Tailwind with its own visual identity (Stone neutral scale with `--stone-200` as the surface, desert-gold accent, Najdi star pattern, colour-blind-checked teal/brick for gains and losses, all text at WCAG AA contrast): scrolling quote tape, index hero with an interactive 12-month area chart, market-pulse gauge and breadth bar, a sector-grouped market heat map built on a hand-written squarified treemap, top setups with score reasons, sector strength bars, sortable/filterable stocks table with RSI meters, optimistic watchlist, alerts feed, candlestick chart with SMA overlays, volume and a synchronised RSI pane |
 | **Zero-setup local mode** | PostgreSQL unreachable or not configured → automatic SQLite fallback |
 | **Quality** | 90 pytest + 36 Vitest tests, Ruff, ESLint, strict TypeScript, GitHub Actions CI, multi-stage Docker images with health checks, non-root containers |
 

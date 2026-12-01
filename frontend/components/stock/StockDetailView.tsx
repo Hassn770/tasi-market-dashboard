@@ -79,7 +79,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
               )}
               <div>
                 <CompanyName company={d.company} size="lg" />
-                <p className="mt-1 text-sm text-ink-400">
+                <p className="mt-1 text-sm text-stone-700">
                   {d.company.sector_en} · <span lang="ar">{d.company.sector_ar}</span>
                 </p>
               </div>
@@ -87,7 +87,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
             <div className="flex flex-col items-end">
               <div className="flex items-baseline justify-end gap-3">
                 <span className="font-display text-5xl font-bold tracking-tight sm:text-6xl">{formatPrice(d.quote.price)}</span>
-                {!d.company.is_index && <span className="text-sm text-ink-400">SAR</span>}
+                {!d.company.is_index && <span className="text-sm text-stone-700">SAR</span>}
               </div>
               <ChangeText
                 pct={d.quote.change_pct}
@@ -95,7 +95,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
                 withIcon
                 className="text-base font-semibold"
               />
-              <p className="mt-1 flex items-center gap-1.5 text-[11px] text-ink-400">
+              <p className="mt-1 flex items-center gap-1.5 text-[11px] text-stone-700">
                 <Database className="size-3" aria-hidden />
                 {SOURCE_LABEL[d.data_source]} · Session {formatDate(d.quote.as_of)}
               </p>
@@ -127,7 +127,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
                 <Toggle on={showSma50} onClick={() => setShowSma50((v) => !v)} color={CHART_COLORS.sma50}>
                   SMA 50
                 </Toggle>
-                <div className="ml-1 flex rounded-md border border-ink-700 p-0.5" role="group" aria-label="Range">
+                <div className="ml-1 flex rounded-md border border-stone-300 p-0.5" role="group" aria-label="Range">
                   {RANGES.map((r) => (
                     <button
                       key={r.label}
@@ -136,7 +136,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
                       aria-pressed={days === r.days}
                       className={clsx(
                         "rounded px-2 py-0.5 text-xs",
-                        days === r.days ? "bg-ink-700 text-ink-100" : "text-ink-400 hover:text-ink-100",
+                        days === r.days ? "bg-stone-300 text-stone-900" : "text-stone-700 hover:text-stone-900",
                       )}
                     >
                       {r.label}
@@ -159,7 +159,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
 
           {d && (
             <Card title="Technical Indicators" subtitle="Latest session">
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-b-xl bg-ink-800 sm:grid-cols-3 lg:grid-cols-6">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-b-xl bg-stone-200 sm:grid-cols-3 lg:grid-cols-6">
                 {[
                   ["SMA 20", formatPrice(d.indicators.sma_20)],
                   ["SMA 50", formatPrice(d.indicators.sma_50)],
@@ -168,8 +168,8 @@ export function StockDetailView({ ticker }: { ticker: string }) {
                   ["Rel. Volume", formatRatio(d.indicators.volume_ratio)],
                   ["Day Range", `${formatPrice(d.quote.low)} – ${formatPrice(d.quote.high)}`],
                 ].map(([label, value]) => (
-                  <div key={label} className="bg-ink-900 px-4 py-3">
-                    <dt className="text-[11px] text-ink-400">{label}</dt>
+                  <div key={label} className="bg-stone-50 px-4 py-3">
+                    <dt className="text-[11px] text-stone-700">{label}</dt>
                     <dd className="tabular mt-0.5 text-sm font-semibold">{value}</dd>
                   </div>
                 ))}
@@ -186,7 +186,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
                   <ScoreBadge score={d.score.score} size="lg" />
                   <div>
                     <p className="text-lg font-semibold">{d.score.rating}</p>
-                    <p className="text-xs text-ink-400">{d.score.raw_points.toFixed(1)} / 10 points</p>
+                    <p className="text-xs text-stone-700">{d.score.raw_points.toFixed(1)} / 10 points</p>
                   </div>
                 </div>
                 <ScoreBreakdown score={d.score} />
@@ -214,7 +214,7 @@ export function StockDetailView({ ticker }: { ticker: string }) {
 
 function BackLink() {
   return (
-    <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-ink-100">
+    <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-stone-700 hover:text-stone-900">
       <ArrowLeft className="size-4" aria-hidden /> Dashboard
     </Link>
   );
@@ -238,10 +238,10 @@ function Toggle({
       aria-pressed={on}
       className={clsx(
         "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs",
-        on ? "border-ink-600 text-ink-100" : "border-ink-800 text-ink-400",
+        on ? "border-stone-400 text-stone-900" : "border-stone-200 text-stone-700",
       )}
     >
-      <span className="h-0.5 w-3 rounded" style={{ backgroundColor: on ? color : "#363b36" }} />
+      <span className="h-0.5 w-3 rounded" style={{ backgroundColor: on ? color : "#c1bdb5" }} />
       {children}
     </button>
   );

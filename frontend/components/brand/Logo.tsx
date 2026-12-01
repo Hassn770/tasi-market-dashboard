@@ -4,9 +4,9 @@ export function Logo({ className }: { className?: string }) {
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
       <defs>
         <linearGradient id="logo-sand" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f5deb0" />
-          <stop offset="0.5" stopColor="#e8b04b" />
-          <stop offset="1" stopColor="#b9822b" />
+          <stop offset="0" stopColor="#c8902e" />
+          <stop offset="0.5" stopColor="#8a5a0c" />
+          <stop offset="1" stopColor="#5e3d06" />
         </linearGradient>
       </defs>
       <rect x="9" y="9" width="22" height="22" rx="3" fill="none" stroke="url(#logo-sand)" strokeWidth="2" />
@@ -24,7 +24,7 @@ export function Logo({ className }: { className?: string }) {
       <path
         d="M8 21h6l3-6 5 11 3-5h7"
         fill="none"
-        stroke="#2dd4bf"
+        stroke="#008571"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"

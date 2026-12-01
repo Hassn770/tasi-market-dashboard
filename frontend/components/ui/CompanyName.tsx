@@ -17,7 +17,7 @@ export function CompanyName({ company, size = "sm", showSector = false }: Compan
       <div className="flex items-baseline gap-2">
         <span
           className={clsx(
-            "truncate font-semibold text-ink-100",
+            "truncate font-semibold text-stone-900",
             large ? "font-display text-3xl sm:text-4xl" : "text-sm",
           )}
         >
@@ -25,7 +25,7 @@ export function CompanyName({ company, size = "sm", showSector = false }: Compan
         </span>
         <span
           className={clsx(
-            "tabular shrink-0 rounded bg-ink-800 px-1.5 text-ink-300",
+            "tabular shrink-0 rounded bg-stone-200 px-1.5 text-stone-800",
             large ? "py-0.5 text-sm" : "text-[11px]",
           )}
         >
@@ -33,7 +33,7 @@ export function CompanyName({ company, size = "sm", showSector = false }: Compan
         </span>
       </div>
       <div
-        className={clsx("flex items-center gap-2 text-ink-400", large ? "mt-1 text-lg text-sand" : "text-xs")}
+        className={clsx("flex items-center gap-2 text-stone-700", large ? "mt-1 text-lg text-accent" : "text-xs")}
       >
         <span lang="ar" dir="rtl" className="truncate">
           {company.name_ar}

@@ -4,9 +4,10 @@ name: Keep API awake
 # DB-free endpoint every 10 minutes from 07:00 to 23:59 Riyadh time (04:00 to 20:59 UTC),
 # about 527 instance hours a month, inside Render's 750 free hours. Overnight it is
 # allowed to sleep. GitHub may delay or skip scheduled runs under load.
+# Minutes are offset from :00 because GitHub drops more scheduled runs at the top of the hour.
 on:
   schedule:
-    - cron: "*/10 4-20 * * *"
+    - cron: "7-59/10 4-20 * * *"
   workflow_dispatch:
 
 permissions: {}

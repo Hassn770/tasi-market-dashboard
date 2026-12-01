@@ -10,7 +10,7 @@ services:
     dockerfilePath: ./Dockerfile
     plan: free
     region: frankfurt
-    healthCheckPath: /api/v1/health
+    healthCheckPath: /api/v1/ping
     autoDeploy: true
     envVars:
       - key: ENVIRONMENT

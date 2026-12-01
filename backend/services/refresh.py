@@ -61,6 +61,7 @@ class MarketRefresher:
         self._cache = cache
         self._interval = interval_seconds
         self._last_sync: datetime | None = None
+        self._warmed = False
 
     async def _get_last_sync(self) -> datetime | None:
         stored = await self._cache.get_json(LAST_SYNC_KEY)
@@ -71,12 +72,24 @@ class MarketRefresher:
                 pass
         return self._last_sync
 
-    async def run_once(self) -> None:
+    async def run_once(self) -> bool:
+        """Run one refresh pass. Returns True when the overview and alerts were recomputed.
+
+        Outside market hours there is usually nothing new to sync. Once the cache has been
+        warmed in this process, those idle passes skip the database entirely so Neon can
+        scale to zero instead of waking every 15 minutes.
+        """
         moment = now_riyadh()
+        synced = False
         if sync_due(await self._get_last_sync(), moment, self._interval):
             results = await self._market_data.sync_all()
             if any(v > 0 for v in results.values()):
+                synced = True
                 self._last_sync = moment
                 await self._cache.set_json(LAST_SYNC_KEY, moment.isoformat(), ttl=7 * 24 * 3600)
+        if not synced and self._warmed:
+            return False
         await self._analytics.overview()  # recompute once so visitors hit a warm cache
         await self._alerts.scan()
+        self._warmed = True
+        return True
